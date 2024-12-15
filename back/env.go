@@ -40,3 +40,8 @@ func (env *Environment) Do(a Action, c Coord, newc Coord) (err error) {
 	}
 	return fmt.Errorf("bad action number %d", a)
 }
+
+// pour obtenir les états de l'environnement
+func (env *Environment) State() [][]uint64 {
+	return env.state
+}
