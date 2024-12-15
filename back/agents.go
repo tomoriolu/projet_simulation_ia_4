@@ -13,8 +13,6 @@ type Agent interface {
 	ID() AgentID
 }
 
-var typeofTalk = []string{"Hey", "Yo", "Salut"}
-
 type Action int64
 
 const (
