@@ -47,7 +47,7 @@ func main() {
 	// }
 	println("Hello world")
 
-	s := back.NewSimulation(10, 25, 25, 60*time.Second)
+	s := back.NewSimulation(10, 5, 5, 10*time.Second)
 	s.Run()
 
 }
