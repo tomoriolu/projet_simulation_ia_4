@@ -11,7 +11,6 @@ type Environment struct {
 }
 
 func NewEnvironment(ags []Agent, r int, c int) *Environment {
-	// Initialisation de l'état
 	matrix := make([][]uint64, r)
 	for i := range matrix {
 		matrix[i] = make([]uint64, c)
@@ -39,6 +38,10 @@ func (env *Environment) Do(a Action, c Coord, newc Coord) (err error) {
 	case Noop:
 		return nil
 	}
-
 	return fmt.Errorf("bad action number %d", a)
+}
+
+// pour obtenir les états de l'environnement
+func (env *Environment) State() [][]uint64 {
+	return env.state
 }
