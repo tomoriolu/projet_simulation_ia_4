@@ -14,26 +14,32 @@ type Simu struct {
 	done        bool
 }
 
-func NewSimulation(agentCount int, r int, c int, maxDuration time.Duration) *Simu {
-	ags := make([]Agent, 0, agentCount)
+func NewSimulation(agentCount int, r int, c int, maxDuration time.Duration) (simu *Simu) {
+	simu = &Simu{}
+	simu.agents = make([]Agent, 0, agentCount)
+	simu.env = *NewEnvironment([]Agent{}, r, c)
+
 	for i := 0; i < agentCount; i++ {
 		id := fmt.Sprintf("Agent #%d", i)
-		ag := NewSardine(id, r, c)
-		ags = append(ags, ag)
+		ag := NewSardine(id, &simu.env, r, c)
+		ag.env.AddAgent(ag)
+		simu.agents = append(simu.agents, ag)
 	}
-
-	env := *NewEnvironment(ags, r, c)
-	return &Simu{env: env, agents: ags, maxDuration: maxDuration}
+	return
 }
 
 func (simu *Simu) Start() {
 	log.Printf("Démarrage de la simulation avec %d agents", len(simu.agents))
 
 	// Démarrage des agents
-	for _, agt := range simu.agents {
-		agt.Start()
+	for i := range simu.agents {
+		simu.agents[i].Start()
 	}
 	simu.startTime = time.Now()
+
+	time.Sleep(simu.maxDuration)
+
+	log.Printf("Fin de la simulation.")
 }
 
 func (simu *Simu) Step() bool {
@@ -41,11 +47,11 @@ func (simu *Simu) Step() bool {
 		return false
 	}
 
-	for _, agt := range simu.agents {
-		agt.Percept(&simu.env)
-		agt.Deliberate()
-		agt.Act(&simu.env)
-	}
+	// for _, agt := range simu.agents {
+	// 	agt.Percept(&simu.env)
+	// 	agt.Deliberate()
+	// 	agt.Act(&simu.env)
+	// }
 
 	//A voir l'intérer réel de log
 	if time.Since(simu.startTime) > simu.maxDuration {
@@ -57,7 +63,20 @@ func (simu *Simu) Step() bool {
 	return true
 }
 
-func (simu *Simu) Print() {}
+func (simu *Simu) Print() {
+	for i := 0; i < simu.env.rows; i++ {
+		for j := 0; j < simu.env.cols; j++ {
+			// Afficher un agent ou un espace vide
+			if simu.env.state[i][j] > 0 {
+				fmt.Print("A ") // "A" pour Agent
+			} else {
+				fmt.Print(". ") // "." pour espace vide
+			}
+		}
+		fmt.Println() // Nouvelle ligne après chaque rangée
+	}
+	fmt.Println() // Ligne vide entre deux affichages successifs
+}
 
 func (simu *Simu) Log() {
 	// not implemented

@@ -1,8 +1,12 @@
 package back
 
-import "fmt"
+import (
+	"fmt"
+	"sync"
+)
 
 type Environment struct {
+	sync.RWMutex
 	ags        []Agent
 	agentCount int
 	rows       int
@@ -24,7 +28,15 @@ func NewEnvironment(ags []Agent, r int, c int) *Environment {
 	}
 }
 
+func (env *Environment) AddAgent(agt Agent) {
+	env.ags = append(env.ags, agt)
+	env.agentCount++
+}
+
 func (env *Environment) Do(a Action, c Coord, newc Coord) (err error) {
+	env.Lock()
+	defer env.Unlock()
+
 	switch a {
 	case Move:
 		if newc.X < uint64(env.rows) && newc.Y < uint64(env.cols) {
@@ -43,5 +55,12 @@ func (env *Environment) Do(a Action, c Coord, newc Coord) (err error) {
 
 // pour obtenir les états de l'environnement
 func (env *Environment) State() [][]uint64 {
+	env.RLock()
+	defer env.RUnlock()
+
 	return env.state
+}
+
+func (env *Environment) Bounds() Coord {
+	return Coord{uint64(env.rows), uint64(env.cols)}
 }

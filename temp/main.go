@@ -7,6 +7,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"gitlab.utc.fr/jtchuend/projetsimulationia04/back"
+	"gitlab.utc.fr/jtchuend/projetsimulationia04/front"
 )
 
 // "log"
@@ -24,23 +25,19 @@ func (g *Game) Update() error {
 // 	ebitenutil.DebugPrint(screen, "Hello, World!")
 // }
 
-func (g *Game) Layout(outsideWidth, outsideHeight int) (screenWidth, screenHeight int) {
-	return 320, 240
-}
+// func main() {
+// 	// ebiten.SetWindowSize(640, 480)
+// 	// ebiten.SetWindowTitle("Hello, World!")
+// 	// if err := ebiten.RunGame(&Game{}); err != nil {
+// 	// 	log.Fatal(err)
+// 	// }
+// 	println("Hello world")
 
-func main() {
-	// ebiten.SetWindowSize(640, 480)
-	// ebiten.SetWindowTitle("Hello, World!")
-	// if err := ebiten.RunGame(&Game{}); err != nil {
-	// 	log.Fatal(err)
-	// }
-	println("Hello world")
+// 	s := back.NewSimulation(10, 5, 5, 10*time.Second)
+// 	s.Run()
 
-	s := back.NewSimulation(10, 5, 5, 10*time.Second)
-	s.Run()
-
-	"gitlab.utc.fr/jtchuend/projetsimulationia04/front"
-)
+// 	"gitlab.utc.fr/jtchuend/projetsimulationia04/front"
+// }
 
 func main() {
 
@@ -48,11 +45,10 @@ func main() {
 	agentCount := 10
 	rows := 50
 	cols := 50
-	maxDuration := 10 * time.Second
+	maxDuration := 60 * time.Second
 
 	simu := back.NewSimulation(agentCount, rows, cols, maxDuration)
 	simu.Start()
-
 	// classe game pour Ebiten
 	g := &front.Game{
 		Simu: simu,
