@@ -1,10 +1,11 @@
 package front
 
 import (
+	"image/color"
+
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/vector"
 	"gitlab.utc.fr/jtchuend/projetsimulationia04/back"
-	"image/color"
 )
 
 const (
@@ -33,10 +34,14 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	state := g.Simu.Env().State()
 	for i := 0; i < g.Rows; i++ {
 		for j := 0; j < g.Cols; j++ {
-			if state[i][j] > 0 {
+			if state[i][j] == 1 { //sardine
 				x := float64(j)*cellSize + cellSize/2
 				y := float64(i)*cellSize + cellSize/2
 				vector.DrawFilledCircle(screen, float32(x), float32(y), 4, color.RGBA{R: 0xFF, A: 0xFF}, false)
+			} else if state[i][j] == 2 { //barracuda
+				x := float64(j)*cellSize + cellSize/2
+				y := float64(i)*cellSize + cellSize/2
+				vector.DrawFilledCircle(screen, float32(x), float32(y), 4, color.RGBA{R: 0x00, G: 0x00, B: 0xFF, A: 0xFF}, false)
 			}
 		}
 	}

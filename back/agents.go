@@ -41,7 +41,8 @@ type Sardine struct {
 	energy   int
 	vision   int
 	//syncChan chan int
-	env *Environment
+	env     *Environment
+	species int
 }
 
 func NewSardine(id string, env *Environment /*syncChan chan int,*/, r int, c int) *Sardine {
@@ -56,6 +57,7 @@ func NewSardine(id string, env *Environment /*syncChan chan int,*/, r int, c int
 		2,
 		//syncChan,
 		env,
+		1,
 	}
 }
 
@@ -117,13 +119,13 @@ func (ag *Sardine) Deliberate() {
 
 func (ag *Sardine) Act(env *Environment) {
 	if ag.decision == Noop {
-		env.Do(Noop, Coord{}, Coord{})
+		env.Do(Noop, Coord{}, Coord{}, 0)
 	} else if ag.decision == Move {
 		if len(ag.percept) > 0 {
 			index := rand.Intn(len(ag.percept))
 			selected := ag.percept[index]
 			ag.target = selected
-			env.Do(Move, ag.coord, ag.target)
+			env.Do(Move, ag.coord, ag.target, ag.species)
 			ag.coord = ag.target
 		} else {
 			log.Println("Aucune perception disponible.")
@@ -142,9 +144,11 @@ type Barraccuda struct {
 	hunger   int
 	energy   int
 	vision   int
+	env      *Environment
+	species  int
 }
 
-func NewBarraccuda(id string, r int, c int) *Barraccuda {
+func NewBarraccuda(id string, env *Environment, r int, c int) *Barraccuda {
 	return &Barraccuda{
 		AgentID(id),
 		Noop,
@@ -153,6 +157,8 @@ func NewBarraccuda(id string, r int, c int) *Barraccuda {
 		1,
 		1,
 		10,
+		2,
+		env,
 		2,
 	}
 }
@@ -167,6 +173,15 @@ func (ag *Barraccuda) Coord() Coord {
 
 func (ag *Barraccuda) Start() {
 	log.Printf("%s starting...\n", ag.id)
+	go func() { // Ajoutez cette boucle pour simuler leur comportement
+		env := ag.env
+		for {
+			ag.Percept(env)
+			ag.Deliberate()
+			ag.Act(env)
+			time.Sleep(1 * time.Second) // Cooldown
+		}
+	}()
 }
 
 func (ag *Barraccuda) Percept(env *Environment) {
@@ -199,13 +214,13 @@ func (ag *Barraccuda) Deliberate() {
 
 func (ag *Barraccuda) Act(env *Environment) {
 	if ag.decision == Noop {
-		env.Do(Noop, Coord{}, Coord{})
+		env.Do(Noop, Coord{}, Coord{}, 0)
 	} else if ag.decision == Move {
 		if len(ag.percept) > 0 {
 			index := rand.Intn(len(ag.percept))
 			selected := ag.percept[index]
 			ag.target = selected
-			env.Do(Move, ag.coord, ag.target)
+			env.Do(Move, ag.coord, ag.target, ag.species)
 			ag.coord = ag.target
 		} else {
 			log.Println("Aucune perception disponible.")

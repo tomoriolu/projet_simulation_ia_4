@@ -14,15 +14,22 @@ type Simu struct {
 	done        bool
 }
 
-func NewSimulation(agentCount int, r int, c int, maxDuration time.Duration) (simu *Simu) {
+func NewSimulation(agentCount []int, r int, c int, maxDuration time.Duration) (simu *Simu) {
 	simu = &Simu{}
-	simu.agents = make([]Agent, 0, agentCount)
+	simu.agents = make([]Agent, 0, agentCount[0]+agentCount[1])
 	simu.env = *NewEnvironment([]Agent{}, r, c)
 
-	for i := 0; i < agentCount; i++ {
-		id := fmt.Sprintf("Agent #%d", i)
+	for i := 0; i < agentCount[0]; i++ {
+		id := fmt.Sprintf("Sardine #%d", i)
 		ag := NewSardine(id, &simu.env, r, c)
-		ag.env.AddAgent(ag)
+		simu.env.AddAgent(ag)
+		simu.agents = append(simu.agents, ag)
+	}
+
+	for i := 0; i < agentCount[1]; i++ {
+		id := fmt.Sprintf("Barraccuda #%d", i)
+		ag := NewBarraccuda(id, &simu.env, r, c)
+		simu.env.AddAgent(ag)
 		simu.agents = append(simu.agents, ag)
 	}
 	return

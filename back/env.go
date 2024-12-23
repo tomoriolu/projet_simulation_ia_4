@@ -33,7 +33,7 @@ func (env *Environment) AddAgent(agt Agent) {
 	env.agentCount++
 }
 
-func (env *Environment) Do(a Action, c Coord, newc Coord) (err error) {
+func (env *Environment) Do(a Action, c Coord, newc Coord, species int) (err error) {
 	env.Lock()
 	defer env.Unlock()
 
@@ -41,7 +41,7 @@ func (env *Environment) Do(a Action, c Coord, newc Coord) (err error) {
 	case Move:
 		if newc.X < uint64(env.rows) && newc.Y < uint64(env.cols) {
 			env.state[c.X][c.Y] = 0
-			env.state[newc.X][newc.Y] = 1
+			env.state[newc.X][newc.Y] = uint64(species)
 		} else {
 			return fmt.Errorf("mouvement hors limites : %v", newc)
 		}

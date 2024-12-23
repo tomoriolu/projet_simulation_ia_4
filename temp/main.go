@@ -42,7 +42,7 @@ func (g *Game) Update() error {
 func main() {
 
 	// parametres
-	agentCount := 10
+	var agentCount = []int{10, 10}
 	rows := 50
 	cols := 50
 	maxDuration := 60 * time.Second
