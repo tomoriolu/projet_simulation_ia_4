@@ -61,6 +61,13 @@ func (env *Environment) State() [][]uint64 {
 	return env.state
 }
 
+// getter des agents de l'environnement
+func (env *Environment) Agents() []Agent {
+	env.RLock()
+	defer env.RUnlock()
+	return env.ags
+}
+
 func (env *Environment) Bounds() Coord {
 	return Coord{uint64(env.rows), uint64(env.cols)}
 }

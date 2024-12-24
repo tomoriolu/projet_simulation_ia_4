@@ -2,6 +2,7 @@ package back
 
 import (
 	"log"
+	"math"
 	"math/rand"
 	"time"
 )
@@ -11,8 +12,9 @@ type Agent interface {
 	Percept(*Environment)
 	Deliberate()
 	Act(*Environment)
-	ID() AgentID
 	Coord() Coord
+	Species() int
+	Orientation() float64
 }
 
 type Action int64
@@ -41,8 +43,10 @@ type Sardine struct {
 	energy   int
 	vision   int
 	//syncChan chan int
-	env     *Environment
-	species int
+	env         *Environment
+	species     int
+	orientation float64
+	lastCoord   Coord
 }
 
 func NewSardine(id string, env *Environment /*syncChan chan int,*/, r int, c int) *Sardine {
@@ -58,6 +62,8 @@ func NewSardine(id string, env *Environment /*syncChan chan int,*/, r int, c int
 		//syncChan,
 		env,
 		1,
+		0.00, // a revoir, coordonnée et orientation arbitraire au moment du lancement
+		Coord{0, 0},
 	}
 }
 
@@ -65,8 +71,16 @@ func (ag *Sardine) ID() AgentID {
 	return ag.id
 }
 
+func (ag *Sardine) Species() int {
+	return ag.species
+}
+
 func (ag *Sardine) Coord() Coord {
 	return ag.coord
+}
+
+func (ag *Sardine) Orientation() float64 {
+	return ag.orientation
 }
 
 func (ag *Sardine) Start() {
@@ -81,7 +95,7 @@ func (ag *Sardine) Start() {
 			ag.Deliberate()
 			ag.Act(env)
 
-			time.Sleep(1 * time.Second) //Cooldown
+			time.Sleep(200 * time.Millisecond) //Cooldown
 
 			//ag.syncChan <- step
 		}
@@ -125,6 +139,13 @@ func (ag *Sardine) Act(env *Environment) {
 			index := rand.Intn(len(ag.percept))
 			selected := ag.percept[index]
 			ag.target = selected
+
+			//direction des sardines
+			dy := float64(int64(ag.target.X) - int64(ag.coord.X))
+			dx := float64(int64(ag.target.Y) - int64(ag.coord.Y))
+
+			ag.orientation = math.Atan2(dy, dx)
+
 			env.Do(Move, ag.coord, ag.target, ag.species)
 			ag.coord = ag.target
 		} else {
@@ -135,17 +156,19 @@ func (ag *Sardine) Act(env *Environment) {
 }
 
 type Barraccuda struct {
-	id       AgentID
-	decision Action
-	coord    Coord
-	target   Coord
-	percept  []Coord
-	speed    int
-	hunger   int
-	energy   int
-	vision   int
-	env      *Environment
-	species  int
+	id          AgentID
+	decision    Action
+	coord       Coord
+	target      Coord
+	percept     []Coord
+	speed       int
+	hunger      int
+	energy      int
+	vision      int
+	env         *Environment
+	species     int
+	orientation float64
+	lastCoord   Coord
 }
 
 func NewBarraccuda(id string, env *Environment, r int, c int) *Barraccuda {
@@ -160,6 +183,8 @@ func NewBarraccuda(id string, env *Environment, r int, c int) *Barraccuda {
 		2,
 		env,
 		2,
+		0.00, // a revoir, coordonnée et orientation arbitraire au moment du lancement
+		Coord{0, 0},
 	}
 }
 
@@ -167,8 +192,16 @@ func (ag *Barraccuda) ID() AgentID {
 	return ag.id
 }
 
+func (ag *Barraccuda) Species() int {
+	return ag.species
+}
+
 func (ag *Barraccuda) Coord() Coord {
 	return ag.coord
+}
+
+func (ag *Barraccuda) Orientation() float64 {
+	return ag.orientation
 }
 
 func (ag *Barraccuda) Start() {
@@ -220,11 +253,20 @@ func (ag *Barraccuda) Act(env *Environment) {
 			index := rand.Intn(len(ag.percept))
 			selected := ag.percept[index]
 			ag.target = selected
+
+			// direction du barracuda
+			dx := float64(int64(ag.target.Y) - int64(ag.coord.Y))
+			dy := float64(int64(ag.target.X) - int64(ag.coord.X))
+			ag.orientation = math.Atan2(dy, dx)
+
+			ag.lastCoord = ag.coord
+			ag.coord = ag.target
+
 			env.Do(Move, ag.coord, ag.target, ag.species)
 			ag.coord = ag.target
+
 		} else {
 			log.Println("Aucune perception disponible.")
 		}
-
 	}
 }

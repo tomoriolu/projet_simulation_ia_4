@@ -1,11 +1,10 @@
 package front
 
 import (
-	"image/color"
-
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/vector"
+	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"gitlab.utc.fr/jtchuend/projetsimulationia04/back"
+	"log"
 )
 
 const (
@@ -15,9 +14,35 @@ const (
 
 type Game struct {
 	BackgroundImage *ebiten.Image
+	SardineImage    *ebiten.Image
+	BarracudaImage  *ebiten.Image
 	Simu            *back.Simu
-	Rows            int
-	Cols            int
+	Rows, Cols      int
+}
+
+func NewGame(simu *back.Simu, rows, cols int) *Game {
+	g := &Game{
+		Simu: simu,
+		Rows: rows,
+		Cols: cols,
+	}
+
+	var err error
+	g.BackgroundImage, _, err = ebitenutil.NewImageFromFile("front/images/background/background_test.PNG")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	g.SardineImage, _, err = ebitenutil.NewImageFromFile("front/images/agents/sardine_species1.png")
+	if err != nil {
+		log.Fatal(err)
+	}
+	g.BarracudaImage, _, err = ebitenutil.NewImageFromFile("front/images/agents/barracuda_species2.png")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	return g
 }
 
 func (g *Game) Update() error {
@@ -26,24 +51,45 @@ func (g *Game) Update() error {
 }
 
 func (g *Game) Draw(screen *ebiten.Image) {
-	// background
 	screen.DrawImage(g.BackgroundImage, nil)
 
-	// affiche l'ensemble des éléments de la simulation, parcours toute la grille de state
-	cellSize := 10.0
-	state := g.Simu.Env().State()
-	for i := 0; i < g.Rows; i++ {
-		for j := 0; j < g.Cols; j++ {
-			if state[i][j] == 1 { //sardine
-				x := float64(j)*cellSize + cellSize/2
-				y := float64(i)*cellSize + cellSize/2
-				vector.DrawFilledCircle(screen, float32(x), float32(y), 4, color.RGBA{R: 0xFF, A: 0xFF}, false)
-			} else if state[i][j] == 2 { //barracuda
-				x := float64(j)*cellSize + cellSize/2
-				y := float64(i)*cellSize + cellSize/2
-				vector.DrawFilledCircle(screen, float32(x), float32(y), 4, color.RGBA{R: 0x00, G: 0x00, B: 0xFF, A: 0xFF}, false)
-			}
+	cellSizeX := float64(screenWidth) / float64(g.Cols)
+	cellSizeY := float64(screenHeight) / float64(g.Rows)
+
+	scaleFactor := 0.2
+
+	//on itère seulement sur les agents maintenant et donc
+	for _, agent := range g.Simu.Env().Agents() {
+
+		//positions de l'agent
+		coord := agent.Coord()
+		x := float64(coord.Y) * cellSizeX //  position horizontal
+		y := float64(coord.X) * cellSizeY //  position vertical
+
+		//sprite associé à chaque agent
+		var img *ebiten.Image
+		switch agent.Species() {
+		case 1:
+			img = g.SardineImage
+		case 2:
+			img = g.BarracudaImage
 		}
+
+		w, h := img.Size()
+
+		op := &ebiten.DrawImageOptions{}
+
+		op.GeoM.Scale(scaleFactor, scaleFactor)
+
+		centerX := float64(w) / 2
+		centerY := float64(h) / 2
+		op.GeoM.Translate(-centerX*scaleFactor, -centerY*scaleFactor)
+
+		op.GeoM.Rotate(agent.Orientation())
+
+		op.GeoM.Translate(x, y)
+
+		screen.DrawImage(img, op)
 	}
 }
 
