@@ -1,0 +1,105 @@
+package back
+
+import "math"
+
+const (
+	MAX_SPEED = 8 //à revoir
+)
+
+// fonctions utilitaires
+
+// get distance between two agents
+// rayon de perception des sardines
+func (ag *Sardine) WrapEdges() {
+	//wrap the entity's position around the screen edges
+	if ag.Coord().X < 0 {
+		ag.coord.X = screenWidth
+	}
+
+	if ag.Coord().Y < 0 {
+		ag.coord.Y = screenHeight
+	}
+
+	if ag.Coord().X > screenWidth {
+		ag.coord.X = 0
+	}
+
+	if ag.coord.Y > screenHeight {
+		ag.coord.Y = 0
+	}
+
+}
+
+func (ag *Sardine) Distance(otherag Sardine) uint64 {
+	dx := ag.Coord().X - otherag.Coord().X
+	dy := ag.Coord().Y - otherag.Coord().Y
+	//res := math.Sqrt(dx*dx + dy*dy) // j'enlève le carré parce qu'il ne prend pas les entiers
+	res := dx*dx + dy*dy
+	return res
+}
+
+func (ag *Sardine) limitSpeed(maxspeed float64) {
+	mag := math.Sqrt(ag.vitesse.X*ag.vitesse.X + ag.vitesse.Y*ag.vitesse.Y)
+	if mag > maxspeed {
+		ag.vitesse.X = (ag.vitesse.X / mag) * maxspeed
+		ag.vitesse.Y = (ag.vitesse.Y / mag) * maxspeed
+	}
+}
+
+func (ag *Sardine) update() {
+	ag.WrapEdges()
+
+	average_velocity := Vector{0, 0}
+	average_position := Vector{0, 0}
+	average_separation := Vector{0, 0}
+
+	numN := 0
+
+	for _, other := range SetSardines {
+		if &other == ag {
+			continue
+		}
+
+		distance := ag.Distance(other)
+		if int(distance) < ag.vision {
+			average_velocity.X += other.vitesse.X
+			average_velocity.Y += other.vitesse.Y
+
+			average_position.X += float64(other.coord.X)
+			average_velocity.X += float64(other.coord.Y)
+
+			diffX := ag.coord.X - other.coord.X
+			diffY := ag.coord.Y - other.coord.Y
+
+			average_separation.X += float64(diffX)
+			average_separation.Y += float64(diffY)
+
+			numN++
+		}
+
+	}
+	if numN > 0 {
+		average_velocity.X /= float64(numN)
+		average_position.X /= float64(numN)
+		average_separation.X /= float64(numN)
+
+		average_velocity.Y /= float64(numN)
+		average_position.Y /= float64(numN)
+		average_separation.Y /= float64(numN)
+
+		ag.vitesse.X += average_velocity.X*0.02 + average_position.X*0.01 - average_separation.X*0.03
+		ag.vitesse.Y += average_velocity.Y*0.02 + average_position.Y*0.01 - average_separation.Y*0.03
+
+		ag.limitSpeed(MAX_SPEED)
+	}
+
+}
+
+func (ag *Sardine) Direction() {
+
+}
+
+func (ag *Sardine) Cohesion() {
+	// identifier la sardine la plus proche, et aller vers elle
+
+}

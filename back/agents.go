@@ -34,6 +34,10 @@ type Coord struct {
 	Y uint64
 }
 
+type Vector struct {
+	X float64
+	Y float64
+}
 type AgentID string
 
 type Sardine struct {
@@ -54,10 +58,15 @@ type Sardine struct {
 	done            chan struct{}
 	predator        bool
 	predatorsCoords []Coord
+	vitesse         Vector
 }
 
+//set de sardines
+
+var SetSardines []Sardine
+
 func NewSardine(id string, env *Environment /*syncChan chan int,*/, r int, c int) *Sardine {
-	return &Sardine{
+	NewS := Sardine{
 		AgentID(id),
 		Noop,
 		Coord{X: uint64(rand.Intn(r)), Y: uint64(rand.Intn(c))},
@@ -69,13 +78,17 @@ func NewSardine(id string, env *Environment /*syncChan chan int,*/, r int, c int
 		10,
 		//syncChan,
 		env,
+
 		1,
 		0.00, // a revoir, coordonnée et orientation arbitraire au moment du lancement
 		Coord{0, 0},
 		make(chan struct{}),
 		false,
 		[]Coord{},
+		Vector{X: float64(rand.Intn(r)), Y: float64(rand.Intn(c))},
 	}
+	SetSardines = append(SetSardines, NewS)
+	return &NewS
 }
 
 func (ag *Sardine) AgentID() AgentID {
@@ -119,7 +132,10 @@ func (ag *Sardine) Stop() {
 	close(ag.done) // Close the channel, this sardine has been eaten
 }
 
+// les sardines relèvent les sardines qu'elles percoivent
+
 func (ag *Sardine) Percept(env *Environment) {
+	neighbors := []Coord{}
 	rows, cols := env.rows, env.cols
 	x, y := int(ag.coord.X), int(ag.coord.Y)
 
@@ -157,6 +173,10 @@ func (ag *Sardine) Percept(env *Environment) {
 
 			if newX >= 0 && newX < rows && newY >= 0 && newY < cols {
 				ag.percept = append(ag.percept, Coord{X: uint64(newX), Y: uint64(newY)})
+				//s'il y a une sardine, elle garde
+				if env.state[newX][newY] == 1 {
+					neighbors = append(neighbors, Coord{X: uint64(newX), Y: uint64(newY)})
+				}
 			}
 		}
 	}
