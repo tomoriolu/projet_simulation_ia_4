@@ -199,8 +199,8 @@ func NewBarraccuda(id string, env *Environment, r int, c int) *Barraccuda {
 		Coord{}, []Coord{},
 		1,
 		1,
-		10,
 		2,
+		10,
 		env,
 		2,
 		0.00, // a revoir, coordonnée et orientation arbitraire au moment du lancement
@@ -248,6 +248,7 @@ func (ag *Barraccuda) Percept(env *Environment) {
 	//ag.preyTarget = Coord{X: uint64(100000), Y: uint64(100000)}
 	ag.preyTarget = Coord{X: ^uint64(0), Y: ^uint64(0)}
 	ag.prey = false
+	//using vision
 	for dx := -ag.vision; dx <= ag.vision; dx++ {
 		for dy := -ag.vision; dy <= ag.vision; dy++ {
 			if dx == 0 && dy == 0 { //case it's the coordinate of the agent
@@ -262,6 +263,17 @@ func (ag *Barraccuda) Percept(env *Environment) {
 						ag.preyTarget = Coord{X: uint64(newX), Y: uint64(newY)}
 					}
 				}
+			}
+		}
+	}
+	//for moving
+	for dx := -ag.vision; dx <= ag.vision; dx++ {
+		for dy := -ag.energy; dy <= ag.energy; dy++ {
+			if dx == 0 && dy == 0 { //case it's the coordinate of the agent
+				continue
+			}
+			newX, newY := x+dx, y+dy
+			if newX >= 0 && newX < rows && newY >= 0 && newY < cols {
 				ag.percept = append(ag.percept, Coord{X: uint64(newX), Y: uint64(newY)})
 			}
 		}
