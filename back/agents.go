@@ -15,14 +15,17 @@ type Agent interface {
 	Coord() Coord
 	Species() int
 	Orientation() float64
+	AgentID() AgentID
+	Stop()
 }
 
 type Action int64
 
 const (
-	Noop = 0
-	Talk = 1
-	Move = 2
+	Noop    = 0
+	Talk    = 1
+	Move    = 2
+	Predate = 3
 )
 
 type Coord struct {
@@ -52,6 +55,7 @@ type Sardine struct {
 	species     int
 	orientation float64
 	lastCoord   Coord
+	done        chan struct{}
 }
 
 //set de sardines
@@ -74,12 +78,13 @@ func NewSardine(id string, env *Environment /*syncChan chan int,*/, r int, c int
 		1,
 		0.00, // a revoir, coordonnée et orientation arbitraire au moment du lancement
 		Coord{0, 0},
+		make(chan struct{}),
 	}
 	SetSardines = append(SetSardines, NewS)
 	return &NewS
 }
 
-func (ag *Sardine) ID() AgentID {
+func (ag *Sardine) AgentID() AgentID {
 	return ag.id
 }
 
@@ -99,20 +104,23 @@ func (ag *Sardine) Start() {
 	log.Printf("%s starting...\n", ag.id)
 	go func() {
 		env := ag.env
-		//var step int
 		for {
-			//step = <-ag.syncChan
-
-			ag.Percept(env)
-			ag.Deliberate()
-			ag.Act(env)
-
-			time.Sleep(200 * time.Millisecond) //Cooldown
-
-			//ag.syncChan <- step
+			select {
+			case <-ag.done: // Si un signal est reçu, arrêter la boucle
+				log.Printf("%s stopping...\n", ag.id)
+				return
+			default:
+				ag.Percept(env)
+				ag.Deliberate()
+				ag.Act(env)
+				time.Sleep(200 * time.Millisecond) // Cooldown
+			}
 		}
 	}()
+}
 
+func (ag *Sardine) Stop() {
+	close(ag.done) // Close the channel, this sardine has been eaten
 }
 
 // les sardines relèvent les sardines qu'elles percoivent
@@ -189,6 +197,18 @@ type Barraccuda struct {
 	species     int
 	orientation float64
 	lastCoord   Coord
+	prey        bool
+	preyTarget  Coord
+}
+
+// Stop implements Agent.
+func (ag *Barraccuda) Stop() {
+	panic("unimplemented")
+}
+
+// AgentID implements Agent.
+func (ag *Barraccuda) AgentID() AgentID {
+	return ag.id
 }
 
 func NewBarraccuda(id string, env *Environment, r int, c int) *Barraccuda {
@@ -199,11 +219,13 @@ func NewBarraccuda(id string, env *Environment, r int, c int) *Barraccuda {
 		Coord{}, []Coord{},
 		1,
 		1,
-		10,
 		2,
+		10,
 		env,
 		2,
 		0.00, // a revoir, coordonnée et orientation arbitraire au moment du lancement
+		Coord{0, 0},
+		false, //True for prey in his vision
 		Coord{0, 0},
 	}
 }
@@ -232,16 +254,21 @@ func (ag *Barraccuda) Start() {
 			ag.Percept(env)
 			ag.Deliberate()
 			ag.Act(env)
-			time.Sleep(1 * time.Second) // Cooldown
+			time.Sleep(100 * time.Millisecond) // Cooldown
 		}
 	}()
 }
 
 func (ag *Barraccuda) Percept(env *Environment) {
+	ag.decision = Noop
+	ag.target = Coord{0, 0}
 	rows, cols := env.rows, env.cols
 	x, y := int(ag.coord.X), int(ag.coord.Y)
-
 	ag.percept = []Coord{}
+	//ag.preyTarget = Coord{X: uint64(100000), Y: uint64(100000)}
+	ag.preyTarget = Coord{X: ^uint64(0), Y: ^uint64(0)}
+	ag.prey = false
+	//using vision
 	for dx := -ag.vision; dx <= ag.vision; dx++ {
 		for dy := -ag.vision; dy <= ag.vision; dy++ {
 			if dx == 0 && dy == 0 { //case it's the coordinate of the agent
@@ -249,7 +276,23 @@ func (ag *Barraccuda) Percept(env *Environment) {
 			}
 
 			newX, newY := x+dx, y+dy
-
+			if newX >= 0 && newX < rows && newY >= 0 && newY < cols {
+				if env.state[newX][newY] == 1 { //at least one prey in its vision
+					ag.prey = true
+					if EuclidianDistance(uint64(newX), uint64(newY), ag.coord.X, ag.coord.Y) < EuclidianDistance(ag.preyTarget.X, ag.preyTarget.Y, ag.coord.X, ag.coord.Y) {
+						ag.preyTarget = Coord{X: uint64(newX), Y: uint64(newY)}
+					}
+				}
+			}
+		}
+	}
+	//for moving
+	for dx := -ag.vision; dx <= ag.vision; dx++ {
+		for dy := -ag.energy; dy <= ag.energy; dy++ {
+			if dx == 0 && dy == 0 { //case it's the coordinate of the agent
+				continue
+			}
+			newX, newY := x+dx, y+dy
 			if newX >= 0 && newX < rows && newY >= 0 && newY < cols {
 				ag.percept = append(ag.percept, Coord{X: uint64(newX), Y: uint64(newY)})
 			}
@@ -257,8 +300,42 @@ func (ag *Barraccuda) Percept(env *Environment) {
 	}
 }
 
+// func (ag *Barraccuda) Percept(env *Environment) {
+// 	rows, cols := env.rows, env.cols
+// 	x, y := int(ag.coord.X), int(ag.coord.Y)
+
+// 	ag.prey = false
+// 	ag.preyTarget = Coord{X: ^uint64(0), Y: ^uint64(0)}
+
+// 	ag.percept = []Coord{}
+// 	for dx := -ag.vision; dx <= ag.vision; dx++ {
+// 		for dy := -ag.vision; dy <= ag.vision; dy++ {
+// 			if dx == 0 && dy == 0 { // case it's the coordinate of the agent
+// 				continue
+// 			}
+
+// 			newX, newY := x+dx, y+dy
+// 			if newX >= 0 && newX < rows && newY >= 0 && newY < cols {
+// 				if env.state[newX][newY] == 1 { // at least one prey in its vision
+// 					ag.prey = true
+// 					if EuclidianDistance(uint64(newX), uint64(newY), ag.coord.X, ag.coord.Y) < EuclidianDistance(ag.preyTarget.X, ag.preyTarget.Y, ag.coord.X, ag.coord.Y) {
+// 						ag.preyTarget = Coord{X: uint64(newX), Y: uint64(newY)}
+// 					}
+// 				}
+// 				ag.percept = append(ag.percept, Coord{X: uint64(newX), Y: uint64(newY)})
+// 			}
+// 		}
+// 	}
+
+// 	if ag.preyTarget.X == ^uint64(0) && ag.preyTarget.Y == ^uint64(0) {
+// 		ag.decision = Move
+// 	}
+// }
+
 func (ag *Barraccuda) Deliberate() {
-	if rand.Float64() < 0.1 {
+	if ag.prey {
+		ag.decision = Predate
+	} else if rand.Float64() < 0.1 {
 		ag.decision = Noop
 	} else {
 		ag.decision = Move
@@ -285,8 +362,40 @@ func (ag *Barraccuda) Act(env *Environment) {
 			env.Do(Move, ag.coord, ag.target, ag.species)
 			ag.coord = ag.target
 
+		}
+	} else if ag.decision == Predate {
+		if len(ag.percept) > 0 {
+			//selected := Coord{X: uint64(100000), Y: uint64(100000)}
+			//selected := Coord{X: uint64(env.Bounds().X), Y: uint64(env.Bounds().X)}
+			selected := Coord{X: ^uint64(0), Y: ^uint64(0)}
+			for _, moves := range ag.percept {
+				if EuclidianDistance(moves.X, moves.Y, ag.preyTarget.X, ag.preyTarget.Y) < EuclidianDistance(selected.X, selected.Y, ag.preyTarget.X, ag.preyTarget.Y) {
+					selected = moves
+				}
+			}
+
+			ag.target = selected
+
+			// direction du barracuda
+			dx := float64(int64(ag.target.Y) - int64(ag.coord.Y))
+			dy := float64(int64(ag.target.X) - int64(ag.coord.X))
+			ag.orientation = math.Atan2(dy, dx)
+
+			ag.lastCoord = ag.coord
+			ag.coord = ag.target
+
+			env.Do(Predate, ag.coord, ag.target, ag.species)
+			ag.coord = ag.target
+
 		} else {
 			log.Println("Aucune perception disponible.")
 		}
 	}
+}
+
+func EuclidianDistance(x1, y1, x2, y2 uint64) float64 {
+	dx := int64(x2) - int64(x1)
+	dy := int64(y2) - int64(y1)
+
+	return math.Sqrt(float64(dx*dx + dy*dy))
 }
