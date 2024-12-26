@@ -2,7 +2,6 @@ package back
 
 import (
 	"fmt"
-	"log"
 	"sync"
 )
 
@@ -35,15 +34,23 @@ func (env *Environment) AddAgent(agt Agent) {
 }
 
 func (env *Environment) Do(a Action, c Coord, newc Coord, species int) (err error) {
-	log.Println("Acquiring RLock")
+	//log.Println("Acquiring RLock")
 	env.Lock()
 	defer func() {
-		log.Println("Releasing RLock")
+		//log.Println("Releasing RLock")
 		env.Unlock()
 	}()
 
 	switch a {
 	case Move:
+		if newc.X < uint64(env.rows) && newc.Y < uint64(env.cols) {
+			env.state[c.X][c.Y] = 0
+			env.state[newc.X][newc.Y] = uint64(species)
+		} else {
+			return fmt.Errorf("mouvement hors limites : %v", newc)
+		}
+		return nil
+	case Flee:
 		if newc.X < uint64(env.rows) && newc.Y < uint64(env.cols) {
 			env.state[c.X][c.Y] = 0
 			env.state[newc.X][newc.Y] = uint64(species)
@@ -80,10 +87,10 @@ func (env *Environment) Do(a Action, c Coord, newc Coord, species int) (err erro
 
 // pour obtenir les états de l'environnement
 func (env *Environment) State() [][]uint64 {
-	log.Println("Acquiring RLock")
+	//log.Println("Acquiring RLock")
 	env.RLock()
 	defer func() {
-		log.Println("Releasing RLock")
+		//log.Println("Releasing RLock")
 		env.RUnlock()
 	}()
 
@@ -92,10 +99,10 @@ func (env *Environment) State() [][]uint64 {
 
 // getter des agents de l'environnement
 func (env *Environment) Agents() []Agent {
-	log.Println("Acquiring RLock")
+	//log.Println("Acquiring RLock")
 	env.RLock()
 	defer func() {
-		log.Println("Releasing RLock")
+		//log.Println("Releasing RLock")
 		env.RUnlock()
 	}()
 	return env.ags
