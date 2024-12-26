@@ -5,6 +5,11 @@ import (
 	"sync"
 )
 
+const (
+	screenWidth  = 1200
+	screenHeight = 800
+)
+
 type Environment struct {
 	sync.RWMutex
 	ags        []Agent
