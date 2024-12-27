@@ -46,7 +46,7 @@ func (ag *Sardine) limitSpeed(maxspeed float64) {
 	}
 }
 
-func (ag *Sardine) update() {
+func (ag *Sardine) update(env *Environment) {
 	ag.WrapEdges()
 
 	average_velocity := Vector{0, 0}
@@ -91,6 +91,18 @@ func (ag *Sardine) update() {
 		ag.vitesse.Y += average_velocity.Y*0.02 + average_position.Y*0.01 - average_separation.Y*0.03
 
 		ag.limitSpeed(MAX_SPEED)
+
+		//Considerant un mouvement rectiligne uniforme
+		ag.target.X += uint64(ag.vitesse.X)
+		ag.target.Y += uint64(ag.vitesse.Y)
+
+		dy := float64(int64(ag.target.X) - int64(ag.coord.X))
+		dx := float64(int64(ag.target.Y) - int64(ag.coord.Y))
+
+		ag.orientation = math.Atan2(dy, dx)
+
+		env.Do(Move, ag.coord, ag.target, ag.species)
+		ag.coord = ag.target
 	}
 
 }

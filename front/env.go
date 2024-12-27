@@ -1,10 +1,11 @@
 package front
 
 import (
+	"log"
+
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"gitlab.utc.fr/jtchuend/projetsimulationia04/back"
-	"log"
 )
 
 const (
@@ -28,7 +29,7 @@ func NewGame(simu *back.Simu, rows, cols int) *Game {
 	}
 
 	var err error
-	g.BackgroundImage, _, err = ebitenutil.NewImageFromFile("front/images/background/background_test.PNG")
+	g.BackgroundImage, _, err = ebitenutil.NewImageFromFile("front/images/agents/sardine_species1.png")
 	if err != nil {
 		log.Fatal(err)
 	}
