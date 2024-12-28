@@ -47,64 +47,100 @@ func (ag *Sardine) limitSpeed(maxspeed float64) {
 }
 
 func (ag *Sardine) update(env *Environment) {
-	ag.WrapEdges()
 
-	average_velocity := Vector{0, 0}
-	average_position := Vector{0, 0}
-	average_separation := Vector{0, 0}
+	if ag.decision == Move {
 
-	numN := 0
+		average_velocity := Vector{0, 0}
+		average_position := Vector{0, 0}
+		average_separation := Vector{0, 0}
 
-	for _, other := range SetSardines {
-		if &other == ag {
-			continue
+		numN := 0
+
+		for _, other := range SetSardines {
+			if &other == ag {
+				continue
+			}
+
+			distance := ag.Distance(other)
+			println(distance)
+			if int(distance) < ag.vision {
+				average_velocity.X += other.vitesse.X
+				average_velocity.Y += other.vitesse.Y
+
+				average_position.X += float64(other.coord.X)
+				average_position.Y += float64(other.coord.Y)
+
+				diffX := ag.coord.X - other.coord.X
+				diffY := ag.coord.Y - other.coord.Y
+
+				average_separation.X += float64(diffX)
+				average_separation.Y += float64(diffY)
+
+				numN++
+			}
+
 		}
+		if numN > 0 {
+			average_velocity.X /= float64(numN)
+			average_position.X /= float64(numN)
+			average_separation.X /= float64(numN)
 
-		distance := ag.Distance(other)
-		if int(distance) < ag.vision {
-			average_velocity.X += other.vitesse.X
-			average_velocity.Y += other.vitesse.Y
+			average_velocity.Y /= float64(numN)
+			average_position.Y /= float64(numN)
+			average_separation.Y /= float64(numN)
 
-			average_position.X += float64(other.coord.X)
-			average_velocity.X += float64(other.coord.Y)
+			ag.vitesse.X += average_velocity.X*0.04 + average_position.X*0.03 - average_separation.X*0.02
+			ag.vitesse.Y += average_velocity.Y*0.04 + average_position.Y*0.03 - average_separation.Y*0.02
 
-			diffX := ag.coord.X - other.coord.X
-			diffY := ag.coord.Y - other.coord.Y
+			ag.limitSpeed(float64(8))
+			ax := uint64(ag.vitesse.X) % 8
+			ay := uint64(ag.vitesse.Y) % 8
 
-			average_separation.X += float64(diffX)
-			average_separation.Y += float64(diffY)
+			//Considerant un mouvement rectiligne uniforme
+			ag.target.X = ag.coord.X + ax
+			ag.target.Y = ag.coord.Y + ay
 
-			numN++
+			dy := float64(int64(ag.target.X) - int64(ag.coord.X))
+			dx := float64(int64(ag.target.Y) - int64(ag.coord.Y))
+
+			ag.orientation = math.Atan2(dy, dx)
+
+			env.Do(Move, ag.coord, ag.target, ag.species)
+			ag.coord = ag.target
+			ag.WrapEdges()
+		}
+	} else if ag.decision == Flee {
+		if len(ag.percept) > 0 {
+			ag.target = Coord{X: ^uint64(0), Y: ^uint64(0)}
+			var score float64 = 0
+			for _, moves := range ag.percept {
+				var sum float64 = 0
+				for _, pred := range ag.predatorsCoords {
+					sum += EuclidianDistance(moves.X, moves.Y, pred.X, pred.Y)
+				}
+				if sum > score {
+					score = sum
+					ag.target = moves
+				}
+			}
+			//ag.target = selected
+
+			// direction du barracuda
+			dx := float64(int64(ag.target.Y) - int64(ag.coord.Y))
+			dy := float64(int64(ag.target.X) - int64(ag.coord.X))
+			ag.orientation = math.Atan2(dy, dx)
+
+			ag.lastCoord = ag.coord
+			ag.coord = ag.target
+			// if ag.target.X == ag.coord.X && ag.target.Y == ag.coord.Y {
+			// 	log.Printf("La sardine semble bloquée à la même position : %v", ag.coord)
+			// }
+
+			env.Do(Flee, ag.coord, ag.target, ag.species)
+
 		}
 
 	}
-	if numN > 0 {
-		average_velocity.X /= float64(numN)
-		average_position.X /= float64(numN)
-		average_separation.X /= float64(numN)
-
-		average_velocity.Y /= float64(numN)
-		average_position.Y /= float64(numN)
-		average_separation.Y /= float64(numN)
-
-		ag.vitesse.X += average_velocity.X*0.02 + average_position.X*0.01 - average_separation.X*0.03
-		ag.vitesse.Y += average_velocity.Y*0.02 + average_position.Y*0.01 - average_separation.Y*0.03
-
-		ag.limitSpeed(MAX_SPEED)
-
-		//Considerant un mouvement rectiligne uniforme
-		ag.target.X += uint64(ag.vitesse.X)
-		ag.target.Y += uint64(ag.vitesse.Y)
-
-		dy := float64(int64(ag.target.X) - int64(ag.coord.X))
-		dx := float64(int64(ag.target.Y) - int64(ag.coord.Y))
-
-		ag.orientation = math.Atan2(dy, dx)
-
-		env.Do(Move, ag.coord, ag.target, ag.species)
-		ag.coord = ag.target
-	}
-
 }
 
 func (ag *Sardine) Direction() {

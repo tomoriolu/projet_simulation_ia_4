@@ -75,7 +75,7 @@ func NewSardine(id string, env *Environment /*syncChan chan int,*/, r int, c int
 		1,
 		1,
 		1,
-		10,
+		30000,
 		//syncChan,
 		env,
 
@@ -85,7 +85,7 @@ func NewSardine(id string, env *Environment /*syncChan chan int,*/, r int, c int
 		make(chan struct{}),
 		false,
 		[]Coord{},
-		Vector{X: float64(rand.Intn(r)), Y: float64(rand.Intn(c))},
+		Vector{0, 0},
 	}
 	SetSardines = append(SetSardines, NewS)
 	return &NewS
@@ -120,7 +120,8 @@ func (ag *Sardine) Start() {
 				ag.Percept(env)
 				ag.Deliberate()
 				//log.Printf("decision %s", ag.decision)
-				ag.Act(env)
+				//ag.Act(env)
+				ag.update(env)
 
 				time.Sleep(100 * time.Millisecond) // Cooldown
 			}
@@ -187,11 +188,13 @@ func (ag *Sardine) Percept(env *Environment) {
 func (ag *Sardine) Deliberate() {
 	if ag.predator {
 		ag.decision = Flee
-	} else if rand.Float64() < 0.1 {
-		ag.decision = Noop
 	} else {
 		ag.decision = Move
-	}
+	} //else if rand.Float64() < 0.1 {
+	//ag.decision = Noop
+	//} else {
+	//ag.decision = Move
+	//}
 }
 
 func (ag *Sardine) Act(env *Environment) {

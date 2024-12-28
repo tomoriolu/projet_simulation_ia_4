@@ -32,6 +32,7 @@ func NewSimulation(agentCount []int, r int, c int, maxDuration time.Duration) (s
 		simu.env.AddAgent(ag)
 		simu.agents = append(simu.agents, ag)
 	}
+
 	return
 }
 

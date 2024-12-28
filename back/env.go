@@ -6,8 +6,8 @@ import (
 )
 
 const (
-	screenWidth  = 1200
-	screenHeight = 800
+	screenWidth  = 200
+	screenHeight = 200
 )
 
 type Environment struct {
