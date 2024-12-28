@@ -75,12 +75,12 @@ func NewSardine(id string, env *Environment /*syncChan chan int,*/, r int, c int
 		1,
 		1,
 		1,
-		5000,
+		4000,
 		//syncChan,
 		env,
 
 		1,
-		0.00, // a revoir, coordonnée et orientation arbitraire au moment du lancement
+		rand.Float64(), // a revoir, coordonnée et orientation arbitraire au moment du lancement
 		Coord{0, 0},
 		make(chan struct{}),
 		false,
@@ -136,7 +136,7 @@ func (ag *Sardine) Stop() {
 // les sardines relèvent les sardines qu'elles percoivent
 
 func (ag *Sardine) Percept(env *Environment) {
-	neighbors := []Coord{}
+
 	rows, cols := env.rows, env.cols
 	x, y := int(ag.coord.X), int(ag.coord.Y)
 
@@ -174,10 +174,7 @@ func (ag *Sardine) Percept(env *Environment) {
 
 			if newX >= 0 && newX < rows && newY >= 0 && newY < cols {
 				ag.percept = append(ag.percept, Coord{X: uint64(newX), Y: uint64(newY)})
-				//s'il y a une sardine, elle garde
-				if env.state[newX][newY] == 1 {
-					neighbors = append(neighbors, Coord{X: uint64(newX), Y: uint64(newY)})
-				}
+
 			}
 		}
 	}

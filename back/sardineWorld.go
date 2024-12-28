@@ -6,7 +6,8 @@ import (
 )
 
 const (
-	MAX_SPEED = 9 //à revoir
+	MAX_SPEED = 4 //à revoir
+	SECURITYD = 200
 )
 
 // fonctions utilitaires
@@ -18,7 +19,7 @@ func (ag *Sardine) WrapEdges() {
 	if ag.Coord().X <= 0 || ag.Coord().Y <= 0 || ag.Coord().X >= screenWidth || ag.coord.Y >= screenHeight {
 		ag.coord.X = uint64(rand.Intn(screenHeight))
 		ag.coord.Y = uint64(rand.Intn(screenWidth))
-		ag.orientation = 0.0
+		ag.orientation = rand.Float64()
 	}
 
 }
@@ -62,12 +63,15 @@ func (ag *Sardine) update(env *Environment) {
 				average_position.X += float64(other.coord.X)
 				average_position.Y += float64(other.coord.Y)
 
-				diffX := ag.coord.X - other.coord.X
-				diffY := ag.coord.Y - other.coord.Y
+				if ag.Distance(other) < SECURITYD {
 
-				average_separation.X += float64(diffX)
-				average_separation.Y += float64(diffY)
+					diffX := ag.coord.X - other.coord.X
+					diffY := ag.coord.Y - other.coord.Y
 
+					average_separation.X += float64(diffX)
+					average_separation.Y += float64(diffY)
+
+				}
 				numN++
 			}
 
@@ -81,8 +85,8 @@ func (ag *Sardine) update(env *Environment) {
 			average_position.Y /= float64(numN)
 			average_separation.Y /= float64(numN)
 
-			ag.vitesse.X += average_velocity.X*0.04 + average_position.X*0.03 - average_separation.X*0.02
-			ag.vitesse.Y += average_velocity.Y*0.04 + average_position.Y*0.03 - average_separation.Y*0.02
+			ag.vitesse.X += average_velocity.X*0.04 + (average_position.X-float64(ag.coord.X))*0.03 - average_separation.X*0.02
+			ag.vitesse.Y += average_velocity.Y*0.04 + (average_position.Y-float64(ag.coord.Y))*0.03 - average_separation.Y*0.02
 
 			ag.limitSpeed(float64(8))
 			ax := uint64(ag.vitesse.X) % MAX_SPEED
@@ -92,10 +96,18 @@ func (ag *Sardine) update(env *Environment) {
 			ag.target.X = ag.coord.X + ax
 			ag.target.Y = ag.coord.Y + ay
 
+			if ag.target.X == ag.coord.X && ag.target.Y == ag.coord.Y {
+				ag.target.X = ag.coord.X + uint64(rand.Intn(4))
+				ag.target.Y = ag.coord.Y + uint64(rand.Intn(4))
+				ag.orientation = 0.0
+			}
+
 			dy := float64(int64(ag.target.X) - int64(ag.coord.X))
 			dx := float64(int64(ag.target.Y) - int64(ag.coord.Y))
 
 			ag.orientation = math.Atan2(dy, dx)
+			//print("ori:")
+			//println(ag.orientation)
 
 			env.Do(Move, ag.coord, ag.target, ag.species)
 			ag.coord = ag.target
