@@ -17,6 +17,7 @@ type Game struct {
 	BackgroundImage *ebiten.Image
 	SardineImage    *ebiten.Image
 	BarracudaImage  *ebiten.Image
+	PecheurImage    *ebiten.Image
 	Simu            *back.Simu
 	Rows, Cols      int
 }
@@ -42,6 +43,10 @@ func NewGame(simu *back.Simu, rows, cols int) *Game {
 	if err != nil {
 		log.Fatal(err)
 	}
+	/*g.PecheurImage, _, err = ebitenutil.NewImageFromFile("canneApeche.png")
+	if err != nil {
+		log.Fatal(err)
+	}*/
 
 	return g
 }
@@ -58,6 +63,8 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	cellSizeY := float64(screenHeight) / float64(g.Rows)
 
 	scaleFactor := 0.2
+
+	//on place les objets
 
 	//on itère seulement sur les agents maintenant et donc
 	for _, agent := range g.Simu.Env().Agents() {

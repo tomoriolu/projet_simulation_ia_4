@@ -13,19 +13,21 @@ const (
 type Environment struct {
 	sync.RWMutex
 	ags        []Agent
+	obj        []Objet
 	agentCount int
 	rows       int
 	cols       int
 	state      [][]uint64
 }
 
-func NewEnvironment(ags []Agent, r int, c int) *Environment {
+func NewEnvironment(ags []Agent, obj []Objet, r int, c int) *Environment {
 	matrix := make([][]uint64, r)
 	for i := range matrix {
 		matrix[i] = make([]uint64, c)
 	}
 	return &Environment{
 		ags:        ags,
+		obj:        obj,
 		agentCount: len(ags),
 		rows:       r,
 		cols:       c,
@@ -36,6 +38,10 @@ func NewEnvironment(ags []Agent, r int, c int) *Environment {
 func (env *Environment) AddAgent(agt Agent) {
 	env.ags = append(env.ags, agt)
 	env.agentCount++
+}
+
+func (env *Environment) AddObjet(obj Objet) {
+	env.obj = append(env.obj, obj)
 }
 
 func (env *Environment) Do(a Action, c Coord, newc Coord, species int) (err error) {

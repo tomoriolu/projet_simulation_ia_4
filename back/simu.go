@@ -9,6 +9,7 @@ import (
 type Simu struct {
 	env         Environment
 	agents      []Agent
+	objets      []Objet
 	maxDuration time.Duration
 	startTime   time.Time
 	done        bool
@@ -17,7 +18,7 @@ type Simu struct {
 func NewSimulation(agentCount []int, r int, c int, maxDuration time.Duration) (simu *Simu) {
 	simu = &Simu{}
 	simu.agents = make([]Agent, 0, agentCount[0]+agentCount[1])
-	simu.env = *NewEnvironment([]Agent{}, r, c)
+	simu.env = *NewEnvironment([]Agent{}, []Objet{}, r, c)
 
 	for i := 0; i < agentCount[0]; i++ {
 		id := fmt.Sprintf("Sardine #%d", i)
@@ -33,6 +34,13 @@ func NewSimulation(agentCount []int, r int, c int, maxDuration time.Duration) (s
 		simu.agents = append(simu.agents, ag)
 	}
 
+	/*for i := 0; i < agentCount[2]; i++ {
+		id := fmt.Sprintf("Pecheur #%d", i)
+		ag := NewPecheur(id, &simu.env, r, c)
+		simu.env.AddAgent(ag)
+		simu.agents = append(simu.agents, ag)
+	}
+	*/
 	return
 }
 
@@ -43,6 +51,10 @@ func (simu *Simu) Start() {
 	for i := range simu.agents {
 		simu.agents[i].Start()
 	}
+	for i := range simu.objets {
+		simu.objets[i].Start()
+	}
+
 	simu.startTime = time.Now()
 
 	time.Sleep(simu.maxDuration)
