@@ -75,7 +75,7 @@ func NewSardine(id string, env *Environment /*syncChan chan int,*/, r int, c int
 		1,
 		1,
 		1,
-		30000,
+		5000,
 		//syncChan,
 		env,
 

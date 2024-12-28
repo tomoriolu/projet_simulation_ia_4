@@ -1,9 +1,12 @@
 package back
 
-import "math"
+import (
+	"math"
+	"math/rand"
+)
 
 const (
-	MAX_SPEED = 8 //à revoir
+	MAX_SPEED = 9 //à revoir
 )
 
 // fonctions utilitaires
@@ -12,20 +15,10 @@ const (
 // rayon de perception des sardines
 func (ag *Sardine) WrapEdges() {
 	//wrap the entity's position around the screen edges
-	if ag.Coord().X < 0 {
-		ag.coord.X = screenWidth
-	}
-
-	if ag.Coord().Y < 0 {
-		ag.coord.Y = screenHeight
-	}
-
-	if ag.Coord().X > screenWidth {
-		ag.coord.X = 0
-	}
-
-	if ag.coord.Y > screenHeight {
-		ag.coord.Y = 0
+	if ag.Coord().X <= 0 || ag.Coord().Y <= 0 || ag.Coord().X >= screenWidth || ag.coord.Y >= screenHeight {
+		ag.coord.X = uint64(rand.Intn(screenHeight))
+		ag.coord.Y = uint64(rand.Intn(screenWidth))
+		ag.orientation = 0.0
 	}
 
 }
@@ -61,9 +54,8 @@ func (ag *Sardine) update(env *Environment) {
 				continue
 			}
 
-			distance := ag.Distance(other)
-			println(distance)
-			if int(distance) < ag.vision {
+			if ag.Distance(other) < uint64(ag.vision) {
+
 				average_velocity.X += other.vitesse.X
 				average_velocity.Y += other.vitesse.Y
 
@@ -93,8 +85,8 @@ func (ag *Sardine) update(env *Environment) {
 			ag.vitesse.Y += average_velocity.Y*0.04 + average_position.Y*0.03 - average_separation.Y*0.02
 
 			ag.limitSpeed(float64(8))
-			ax := uint64(ag.vitesse.X) % 8
-			ay := uint64(ag.vitesse.Y) % 8
+			ax := uint64(ag.vitesse.X) % MAX_SPEED
+			ay := uint64(ag.vitesse.Y) % MAX_SPEED
 
 			//Considerant un mouvement rectiligne uniforme
 			ag.target.X = ag.coord.X + ax
@@ -108,6 +100,19 @@ func (ag *Sardine) update(env *Environment) {
 			env.Do(Move, ag.coord, ag.target, ag.species)
 			ag.coord = ag.target
 			ag.WrapEdges()
+		} else {
+			index := rand.Intn(len(ag.percept))
+			selected := ag.percept[index]
+			ag.target = selected
+
+			//direction des sardines
+			dy := float64(int64(ag.target.X) - int64(ag.coord.X))
+			dx := float64(int64(ag.target.Y) - int64(ag.coord.Y))
+
+			ag.orientation = math.Atan2(dy, dx)
+
+			env.Do(Move, ag.coord, ag.target, ag.species)
+			ag.coord = ag.target
 		}
 	} else if ag.decision == Flee {
 		if len(ag.percept) > 0 {
@@ -137,6 +142,7 @@ func (ag *Sardine) update(env *Environment) {
 			// }
 
 			env.Do(Flee, ag.coord, ag.target, ag.species)
+			ag.WrapEdges()
 
 		}
 
