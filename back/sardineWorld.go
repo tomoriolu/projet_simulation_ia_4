@@ -106,8 +106,6 @@ func (ag *Sardine) update(env *Environment) {
 			dx := float64(int64(ag.target.Y) - int64(ag.coord.Y))
 
 			ag.orientation = math.Atan2(dy, dx)
-			//print("ori:")
-			//println(ag.orientation)
 
 			env.Do(Move, ag.coord, ag.target, ag.species)
 			ag.coord = ag.target

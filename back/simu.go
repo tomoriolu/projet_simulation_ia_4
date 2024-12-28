@@ -26,13 +26,13 @@ func NewSimulation(agentCount []int, r int, c int, maxDuration time.Duration) (s
 		simu.agents = append(simu.agents, ag)
 	}
 
-	/*for i := 0; i < agentCount[1]; i++ {
+	for i := 0; i < agentCount[1]; i++ {
 		id := fmt.Sprintf("Barraccuda #%d", i)
 		ag := NewBarraccuda(id, &simu.env, r, c)
 		simu.env.AddAgent(ag)
 		simu.agents = append(simu.agents, ag)
 	}
-	*/
+
 	return
 }
 
