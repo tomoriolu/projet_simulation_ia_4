@@ -192,8 +192,17 @@ func (ag *Sardine) Deliberate() {
 func (ag *Sardine) Act(env *Environment) {
 
 	if ag.decision == Move {
-		ag.update(env)
+		ag.update()
 		fmt.Print("\n Sardine has moved")
+
+		dy := float64(int64(ag.target.X) - int64(ag.coord.X))
+		dx := float64(int64(ag.target.Y) - int64(ag.coord.Y))
+
+		ag.orientation = math.Atan2(dy, dx)
+
+		env.Do(Move, ag.coord, ag.target, ag.species)
+		ag.coord = ag.target
+		ag.WrapEdges()
 
 	} else if ag.decision == Flee {
 		if len(ag.percept) > 0 {

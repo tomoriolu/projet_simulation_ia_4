@@ -39,7 +39,7 @@ func (ag *Sardine) limitSpeed(maxspeed float64) {
 	}
 }
 
-func (ag *Sardine) update(env *Environment) {
+func (ag *Sardine) update() {
 
 	average_velocity := Vector{0, 0}
 	average_position := Vector{0, 0}
@@ -98,27 +98,10 @@ func (ag *Sardine) update(env *Environment) {
 			ag.orientation = 0.0
 		}
 
-		dy := float64(int64(ag.target.X) - int64(ag.coord.X))
-		dx := float64(int64(ag.target.Y) - int64(ag.coord.Y))
-
-		ag.orientation = math.Atan2(dy, dx)
-
-		env.Do(Move, ag.coord, ag.target, ag.species)
-		ag.coord = ag.target
-		ag.WrapEdges()
 	} else {
 		index := rand.Intn(len(ag.percept))
 		selected := ag.percept[index]
 		ag.target = selected
-
-		//direction des sardines
-		dy := float64(int64(ag.target.X) - int64(ag.coord.X))
-		dx := float64(int64(ag.target.Y) - int64(ag.coord.Y))
-
-		ag.orientation = math.Atan2(dy, dx)
-
-		env.Do(Move, ag.coord, ag.target, ag.species)
-		ag.coord = ag.target
 	}
 }
 
