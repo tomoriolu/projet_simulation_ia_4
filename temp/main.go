@@ -14,7 +14,7 @@ func main() {
 	maxDuration := 60 * time.Second
 	simu := back.NewSimulation([]int{50, 5}, rows, cols, maxDuration)
 	simu.Start()
-	simu.Print()
+	//simu.Print()
 	g := front.NewGame(simu, rows, cols)
 	ebiten.SetWindowSize(1200, 800)
 	ebiten.SetWindowTitle("Gocéan")
