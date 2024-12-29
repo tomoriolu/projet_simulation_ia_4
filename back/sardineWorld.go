@@ -27,8 +27,7 @@ func (ag *Sardine) WrapEdges() {
 func (ag *Sardine) Distance(otherag Sardine) uint64 {
 	dx := ag.Coord().X - otherag.Coord().X
 	dy := ag.Coord().Y - otherag.Coord().Y
-	//res := math.Sqrt(dx*dx + dy*dy) // j'enlève le carré parce qu'il ne prend pas les entiers
-	res := dx*dx + dy*dy
+	res := uint64(math.Sqrt(float64(dx*dx + dy*dy)))
 	return res
 }
 

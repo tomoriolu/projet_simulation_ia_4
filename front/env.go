@@ -43,10 +43,10 @@ func NewGame(simu *back.Simu, rows, cols int) *Game {
 	if err != nil {
 		log.Fatal(err)
 	}
-	/*g.PecheurImage, _, err = ebitenutil.NewImageFromFile("canneApeche.png")
+	g.PecheurImage, _, err = ebitenutil.NewImageFromFile("canneApeche.png")
 	if err != nil {
 		log.Fatal(err)
-	}*/
+	}
 
 	return g
 }
@@ -81,6 +81,8 @@ func (g *Game) Draw(screen *ebiten.Image) {
 			img = g.SardineImage
 		case 2:
 			img = g.BarracudaImage
+		case 3:
+			img = g.PecheurImage
 		}
 
 		w, h := img.Size()

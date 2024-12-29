@@ -70,30 +70,37 @@ func (env *Environment) Do(a Action, c Coord, newc Coord, species int) (err erro
 		}
 		return nil
 	case Predate:
-		if env.state[newc.X][newc.Y] == 1 { // sardine on the target
-			// Identify the sardine
-			for _, agt := range env.ags {
-				if agt.Coord() == newc && agt.Species() == 1 {
-					env.RemoveAgent(agt)
-					break
-				}
-			}
-			// update the state
-			env.state[c.X][c.Y] = 0
-			env.state[newc.X][newc.Y] = uint64(species)
-		} else { // only update the state
-			if newc.X < uint64(env.rows) && newc.Y < uint64(env.cols) {
-				env.state[c.X][c.Y] = 0
-				env.state[newc.X][newc.Y] = uint64(species)
-			} else {
-				return fmt.Errorf("mouvement hors limites : %v", newc)
-			}
-		}
-		return nil
+		env.ReplaceAgentByother(c, newc, species, 1)
+	case Catch:
+		env.ReplaceAgentByother(c, newc, species, 2)
 	case Noop:
 		return nil
 	}
 	return fmt.Errorf("bad action number %d", a)
+}
+
+func (env *Environment) ReplaceAgentByother(c Coord, newc Coord, self int, target int) (err error) {
+	if env.state[newc.X][newc.Y] == uint64(target) { // sardine on the target
+		// Identify the sardine
+		for _, agt := range env.ags {
+			if agt.Coord() == newc && agt.Species() == target {
+				env.RemoveAgent(agt)
+				break
+			}
+		}
+		// update the state
+		env.state[c.X][c.Y] = 0
+		env.state[newc.X][newc.Y] = uint64(self)
+	} else { // only update the state
+		if newc.X < uint64(env.rows) && newc.Y < uint64(env.cols) {
+			env.state[c.X][c.Y] = 0
+			env.state[newc.X][newc.Y] = uint64(self)
+		} else {
+			return fmt.Errorf("mouvement hors limites : %v", newc)
+		}
+	}
+	return nil
+
 }
 
 // pour obtenir les états de l'environnement

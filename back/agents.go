@@ -27,6 +27,7 @@ const (
 	Move    = 2
 	Predate = 3
 	Flee    = 4
+	Catch   = 5
 )
 
 type Coord struct {
@@ -268,7 +269,8 @@ type Barraccuda struct {
 
 // Stop implements Agent.
 func (ag *Barraccuda) Stop() {
-	panic("unimplemented")
+	log.Print("Barracuda peché")
+	//panic("unimplemented")
 }
 
 // AgentID implements Agent.

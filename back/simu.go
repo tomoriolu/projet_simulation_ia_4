@@ -34,13 +34,15 @@ func NewSimulation(agentCount []int, r int, c int, maxDuration time.Duration) (s
 		simu.agents = append(simu.agents, ag)
 	}
 
-	/*for i := 0; i < agentCount[2]; i++ {
+	for i := 0; i < agentCount[2]; i++ {
 		id := fmt.Sprintf("Pecheur #%d", i)
-		ag := NewPecheur(id, &simu.env, r, c)
+		cap := 9
+		pat := 9
+		ag := NewPecheur(id, &simu.env, r, c, cap, pat)
 		simu.env.AddAgent(ag)
 		simu.agents = append(simu.agents, ag)
 	}
-	*/
+
 	return
 }
 

@@ -1,6 +1,14 @@
 package back
 
-import "math/rand"
+import (
+	"fmt"
+	"log"
+	"math"
+	"math/rand"
+	"time"
+)
+
+const MoveRadius = 100
 
 type Pecheur struct {
 	id          AgentID
@@ -9,6 +17,7 @@ type Pecheur struct {
 	target      Coord
 	percept     []Coord
 	capacite    int
+	patience    int
 	env         *Environment
 	species     int
 	orientation float64
@@ -16,20 +25,26 @@ type Pecheur struct {
 
 var SetPecheurs []Pecheur
 
-func NewPecheur(id string, env *Environment, r int, c int) *Pecheur {
-	newP := Pecheur{
-		AgentID(id),
-		Noop,
-		Coord{X: uint64(rand.Intn(r)), Y: uint64(rand.Intn(c))},
-		Coord{},
-		[]Coord{},
-		2,
-		env,
-		3,
-		rand.Float64(),
+func NewPecheur(id string, env *Environment, r int, c int, cap int, pat int) *Pecheur {
+	if cap > 10 || cap < 0 || pat > 10 || pat < 0 {
+		fmt.Errorf("capacité pecheur non valide")
+		return &Pecheur{}
+	} else {
+		newP := Pecheur{
+			AgentID(id),
+			Noop,
+			Coord{X: uint64(rand.Intn(r)), Y: uint64(rand.Intn(c))},
+			Coord{},
+			[]Coord{},
+			cap,
+			pat,
+			env,
+			3,
+			rand.Float64(),
+		}
+		SetPecheurs = append(SetPecheurs, newP)
+		return &newP
 	}
-	SetPecheurs = append(SetPecheurs, newP)
-	return &newP
 }
 
 func (ag *Pecheur) AgentID() AgentID {
@@ -51,14 +66,70 @@ func (ag *Pecheur) Stop() {
 	//unimplemented
 }
 func (ag *Pecheur) Percept(env *Environment) {
+	for i := 0; i < env.cols; i++ {
+		for j := 0; i < env.rows; i++ {
+			if EuclidianDistance(uint64(i), uint64(j), ag.coord.X, ag.coord.Y) < MoveRadius {
+				ag.percept = append(ag.percept, Coord{uint64(i), uint64(j)})
+			}
+		}
+	}
 
 }
 func (ag *Pecheur) Deliberate() {
+	// il a une probabilité croissante avec sa capacité, d'attraper un poisson
+	// il bouge ou pas en fonction de sa patience
+	r := rand.Float64()
+	p := float64(ag.capacite) / float64((1 + ag.capacite))
+	if r > p {
+		ag.decision = Move
+	} else {
+		r := rand.Float64()
+		p := float64(ag.capacite) / float64((1 + ag.capacite))
+		if r <= p {
+			ag.decision = Catch
+		} else {
+			ag.decision = Noop
+		}
+	}
 
 }
 func (ag *Pecheur) Start() {
-
+	log.Printf("%s starting...\n", ag.id)
+	go func() {
+		env := ag.env
+		for {
+			ag.Percept(env)
+			ag.Deliberate()
+			ag.Act(env)
+			time.Sleep(1000 * time.Millisecond)
+		}
+	}()
 }
 func (ag *Pecheur) Act(env *Environment) {
+	if ag.decision == Noop {
+		env.Do(Noop, Coord{}, Coord{}, 0)
+	} else if ag.decision == Move {
+		if len(ag.percept) > 0 {
+			index := rand.Intn(len(ag.percept))
+			ag.target = ag.percept[index]
+			dy := float64(int64(ag.target.X) - int64(ag.coord.X))
+			dx := float64(int64(ag.target.Y) - int64(ag.coord.Y))
+
+			ag.orientation = math.Atan2(dy, dx)
+			env.Do(Move, ag.coord, ag.target, ag.species)
+			ag.coord = ag.target
+		}
+	} else if ag.decision == Catch {
+		//sensibilité de l'entourage
+		for i := ag.coord.X - 2; i < ag.coord.X+2; i++ {
+			for j := ag.coord.X - 2; j < ag.coord.X+2; j++ {
+				newc := Coord{i, j}
+				if i < screenHeight && j < screenWidth {
+					env.Do(Catch, ag.coord, newc, ag.species)
+				}
+			}
+		}
+
+	}
 
 }
