@@ -1,6 +1,7 @@
 package back
 
 import (
+	"fmt"
 	"log"
 	"math"
 	"math/rand"
@@ -61,8 +62,7 @@ type Sardine struct {
 	vitesse         Vector
 }
 
-//set de sardines
-
+// set de sardines
 var SetSardines []Sardine
 
 func NewSardine(id string, env *Environment /*syncChan chan int,*/, r int, c int) *Sardine {
@@ -75,12 +75,12 @@ func NewSardine(id string, env *Environment /*syncChan chan int,*/, r int, c int
 		1,
 		1,
 		1,
-		5000,
+		50,
 		//syncChan,
 		env,
 
 		1,
-		0.00, // a revoir, coordonnée et orientation arbitraire au moment du lancement
+		0.00,
 		Coord{0, 0},
 		make(chan struct{}),
 		false,
@@ -119,9 +119,8 @@ func (ag *Sardine) Start() {
 			default:
 				ag.Percept(env)
 				ag.Deliberate()
-				//log.Printf("decision %s", ag.decision)
-				//ag.Act(env)
-				ag.update(env)
+
+				ag.Act(env)
 
 				time.Sleep(100 * time.Millisecond) // Cooldown
 			}
@@ -134,7 +133,6 @@ func (ag *Sardine) Stop() {
 }
 
 // les sardines relèvent les sardines qu'elles percoivent
-
 func (ag *Sardine) Percept(env *Environment) {
 	neighbors := []Coord{}
 	rows, cols := env.rows, env.cols
@@ -143,7 +141,9 @@ func (ag *Sardine) Percept(env *Environment) {
 	ag.percept = []Coord{}
 	ag.predator = false
 	ag.predatorsCoords = []Coord{}
+
 	//using vision to detect predators
+	fmt.Printf("La vision est de :%f \n", ag.vision)
 	for dx := -ag.vision; dx <= ag.vision; dx++ {
 		for dy := -ag.vision; dy <= ag.vision; dy++ {
 			if dx == 0 && dy == 0 { //case it's the coordinate of the agent
@@ -160,9 +160,7 @@ func (ag *Sardine) Percept(env *Environment) {
 			}
 		}
 	}
-	// if len(ag.predatorsCoords) == 0 {
-	// 	ag.predator = false
-	// }
+
 	//list of movement
 	for dx := -ag.energy; dx <= ag.energy; dx++ {
 		for dy := -ag.energy; dy <= ag.energy; dy++ {
@@ -181,8 +179,6 @@ func (ag *Sardine) Percept(env *Environment) {
 			}
 		}
 	}
-
-	//log.Println("percept %s", ag.percept)
 }
 
 func (ag *Sardine) Deliberate() {
@@ -190,32 +186,15 @@ func (ag *Sardine) Deliberate() {
 		ag.decision = Flee
 	} else {
 		ag.decision = Move
-	} //else if rand.Float64() < 0.1 {
-	//ag.decision = Noop
-	//} else {
-	//ag.decision = Move
-	//}
+	}
 }
 
 func (ag *Sardine) Act(env *Environment) {
 
-	if ag.decision == Noop {
-		env.Do(Noop, Coord{}, Coord{}, 0)
-	} else if ag.decision == Move {
-		if len(ag.percept) > 0 {
-			index := rand.Intn(len(ag.percept))
-			selected := ag.percept[index]
-			ag.target = selected
+	if ag.decision == Move {
+		ag.update(env)
+		fmt.Print("\n Sardine has moved")
 
-			//direction des sardines
-			dy := float64(int64(ag.target.X) - int64(ag.coord.X))
-			dx := float64(int64(ag.target.Y) - int64(ag.coord.Y))
-
-			ag.orientation = math.Atan2(dy, dx)
-
-			env.Do(Move, ag.coord, ag.target, ag.species)
-			ag.coord = ag.target
-		}
 	} else if ag.decision == Flee {
 		if len(ag.percept) > 0 {
 			ag.target = Coord{X: ^uint64(0), Y: ^uint64(0)}
@@ -223,28 +202,21 @@ func (ag *Sardine) Act(env *Environment) {
 			for _, moves := range ag.percept {
 				var sum float64 = 0
 				for _, pred := range ag.predatorsCoords {
-					sum += EuclidianDistance(moves.X, moves.Y, pred.X, pred.Y)
+					sum += EuclideanDistance(moves.X, moves.Y, pred.X, pred.Y)
 				}
 				if sum > score {
 					score = sum
 					ag.target = moves
 				}
 			}
-			//ag.target = selected
-
-			// direction du barracuda
 			dx := float64(int64(ag.target.Y) - int64(ag.coord.Y))
 			dy := float64(int64(ag.target.X) - int64(ag.coord.X))
 			ag.orientation = math.Atan2(dy, dx)
 
 			ag.lastCoord = ag.coord
 			ag.coord = ag.target
-			// if ag.target.X == ag.coord.X && ag.target.Y == ag.coord.Y {
-			// 	log.Printf("La sardine semble bloquée à la même position : %v", ag.coord)
-			// }
 
 			env.Do(Flee, ag.coord, ag.target, ag.species)
-
 		} else {
 			log.Println("Aucune perception disponible.")
 		}
@@ -347,7 +319,7 @@ func (ag *Barraccuda) Percept(env *Environment) {
 			if newX >= 0 && newX < rows && newY >= 0 && newY < cols {
 				if env.state[newX][newY] == 1 { //at least one prey in its vision
 					ag.prey = true
-					if EuclidianDistance(uint64(newX), uint64(newY), ag.coord.X, ag.coord.Y) < EuclidianDistance(ag.preyTarget.X, ag.preyTarget.Y, ag.coord.X, ag.coord.Y) {
+					if EuclideanDistance(uint64(newX), uint64(newY), ag.coord.X, ag.coord.Y) < EuclideanDistance(ag.preyTarget.X, ag.preyTarget.Y, ag.coord.X, ag.coord.Y) {
 						ag.preyTarget = Coord{X: uint64(newX), Y: uint64(newY)}
 					}
 				}
@@ -405,7 +377,7 @@ func (ag *Barraccuda) Act(env *Environment) {
 			//selected := Coord{X: uint64(env.Bounds().X), Y: uint64(env.Bounds().X)}
 			selected := Coord{X: ^uint64(0), Y: ^uint64(0)}
 			for _, moves := range ag.percept {
-				if EuclidianDistance(moves.X, moves.Y, ag.preyTarget.X, ag.preyTarget.Y) < EuclidianDistance(selected.X, selected.Y, ag.preyTarget.X, ag.preyTarget.Y) {
+				if EuclideanDistance(moves.X, moves.Y, ag.preyTarget.X, ag.preyTarget.Y) < EuclideanDistance(selected.X, selected.Y, ag.preyTarget.X, ag.preyTarget.Y) {
 					selected = moves
 				}
 			}
@@ -429,7 +401,7 @@ func (ag *Barraccuda) Act(env *Environment) {
 	}
 }
 
-func EuclidianDistance(x1, y1, x2, y2 uint64) float64 {
+func EuclideanDistance(x1, y1, x2, y2 uint64) float64 {
 	dx := int64(x2) - int64(x1)
 	dy := int64(y2) - int64(y1)
 

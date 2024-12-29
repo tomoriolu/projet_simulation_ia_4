@@ -55,12 +55,6 @@ func (simu *Simu) Step() bool {
 		return false
 	}
 
-	// for _, agt := range simu.agents {
-	// 	agt.Percept(&simu.env)
-	// 	agt.Deliberate()
-	// 	agt.Act(&simu.env)
-	// }
-
 	//A voir l'intérer réel de log
 	if time.Since(simu.startTime) > simu.maxDuration {
 		simu.done = true

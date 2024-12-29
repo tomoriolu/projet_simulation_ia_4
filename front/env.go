@@ -29,16 +29,16 @@ func NewGame(simu *back.Simu, rows, cols int) *Game {
 	}
 
 	var err error
-	g.BackgroundImage, _, err = ebitenutil.NewImageFromFile("background_test.PNG")
+	g.BackgroundImage, _, err = ebitenutil.NewImageFromFile("front/images/background/background_test.PNG")
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	g.SardineImage, _, err = ebitenutil.NewImageFromFile("sardine_species1.png")
+	g.SardineImage, _, err = ebitenutil.NewImageFromFile("front/images/agents/sardine_species1.png")
 	if err != nil {
 		log.Fatal(err)
 	}
-	g.BarracudaImage, _, err = ebitenutil.NewImageFromFile("barracuda_species2.png")
+	g.BarracudaImage, _, err = ebitenutil.NewImageFromFile("front/images/agents/barracuda_species2.png")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -59,7 +59,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 
 	scaleFactor := 0.2
 
-	//on itère seulement sur les agents maintenant et donc
+	//on itère sur les agents
 	for _, agent := range g.Simu.Env().Agents() {
 
 		//positions de l'agent
