@@ -310,6 +310,20 @@ func (ag *Barracuda) Percept(env *Environment) {
 		}
 	}
 	//TODO Augustin, Baracuda moving behavior
+	MoveRange := 1
+	for dx := -MoveRange; dx <= MoveRange; dx++ {
+		for dy := -MoveRange; dy <= MoveRange; dy++ {
+			if dx == 0 && dy == 0 {
+				continue
+			}
+			newX := ag.coord.X + float64(dx)
+			newY := ag.coord.Y + float64(dy)
+
+			if newX >= 0 && newX < env.width && newY >= 0 && newY < env.height {
+				ag.percept = append(ag.percept, Coord{X: newX, Y: newY})
+			}
+		}
+	}
 }
 
 func (ag *Barracuda) Deliberate() {
@@ -337,19 +351,23 @@ func (ag *Barracuda) Act(env *Environment) {
 		}
 
 	case Predate:
+		// ag.target = ag.preyTarget
+		// ag.updateOrientation(ag.target)
+		// ag.lastCoord = ag.coord
+		// ag.coord = ag.target
+
 		ag.target = ag.preyTarget
 		ag.updateOrientation(ag.target)
-		ag.lastCoord = ag.coord
-		ag.coord = ag.target
 
+		ag.coord = ag.target
 		//l'erreur de panic devrait sûrement être gérée ici
 		env.Do(Predate, ag, ag.target) // e.g., remove sardine if in kill radius
 	}
 }
 
 func (ag *Barracuda) updateOrientation(t Coord) {
-	dx := t.X - ag.coord.Y
-	dy := t.Y - ag.coord.X
+	dy := t.X - ag.coord.X
+	dx := t.Y - ag.coord.Y
 	ag.orientation = math.Atan2(dy, dx)
 }
 
