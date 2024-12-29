@@ -27,6 +27,7 @@ const (
 	Move    = 2
 	Predate = 3
 	Flee    = 4
+	Catch   = 5
 )
 
 type Coord struct {
@@ -272,7 +273,7 @@ func (ag *Barracuda) AgentID() AgentID     { return ag.id }
 func (ag *Barracuda) Species() int         { return ag.species }
 func (ag *Barracuda) Coord() Coord         { return ag.coord }
 func (ag *Barracuda) Orientation() float64 { return ag.orientation }
-func (ag *Barracuda) Stop()                { log.Print("Barracuda peché")/* Adjust if nedded*/ }
+func (ag *Barracuda) Stop()                { log.Print("Barracuda peché") /* Adjust if nedded*/ }
 
 func (ag *Barracuda) Start() {
 	log.Printf("%s starting...\n", ag.id)

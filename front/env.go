@@ -1,10 +1,11 @@
 package front
 
 import (
+	"log"
+
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"gitlab.utc.fr/jtchuend/projetsimulationia04/back"
-	"log"
 )
 
 const (
@@ -16,6 +17,7 @@ type Game struct {
 	BackgroundImage *ebiten.Image
 	SardineImage    *ebiten.Image
 	BarracudaImage  *ebiten.Image
+	PecheurImage    *ebiten.Image
 	Simu            *back.Simu
 	Rows, Cols      float64
 }
@@ -28,16 +30,16 @@ func NewGame(simu *back.Simu, rows, cols float64) *Game {
 	}
 
 	var err error
-	g.BackgroundImage, _, err = ebitenutil.NewImageFromFile("front/images/background/background_test.PNG")
+	g.BackgroundImage, _, err = ebitenutil.NewImageFromFile("background_test.PNG")
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	g.SardineImage, _, err = ebitenutil.NewImageFromFile("front/images/agents/sardine_species1.png")
+	g.SardineImage, _, err = ebitenutil.NewImageFromFile("sardine_species1.png")
 	if err != nil {
 		log.Fatal(err)
 	}
-	g.BarracudaImage, _, err = ebitenutil.NewImageFromFile("front/images/agents/barracuda_species2.png")
+	g.BarracudaImage, _, err = ebitenutil.NewImageFromFile("barracuda_species2.png")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -77,7 +79,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 			img = g.SardineImage
 		case 2:
 			img = g.BarracudaImage
-		}
+
 		case 3:
 			img = g.PecheurImage
 		}

@@ -25,7 +25,7 @@ type Pecheur struct {
 
 var SetPecheurs []Pecheur
 
-func NewPecheur(id string, env *Environment, r int, c int, cap int, pat int) *Pecheur {
+func NewPecheur(id string, env *Environment, r float64, c float64, cap int, pat int) *Pecheur {
 	if cap > 10 || cap < 0 || pat > 10 || pat < 0 {
 		fmt.Errorf("capacité pecheur non valide")
 		return &Pecheur{}
@@ -33,7 +33,7 @@ func NewPecheur(id string, env *Environment, r int, c int, cap int, pat int) *Pe
 		newP := Pecheur{
 			AgentID(id),
 			Noop,
-			Coord{X: uint64(rand.Intn(r)), Y: uint64(rand.Intn(c))},
+			Coord{X: float64(rand.Intn(int(r))), Y: float64(rand.Intn(int(c)))},
 			Coord{},
 			[]Coord{},
 			cap,
@@ -66,11 +66,13 @@ func (ag *Pecheur) Stop() {
 	//unimplemented
 }
 func (ag *Pecheur) Percept(env *Environment) {
-	for i := 0; i < env.cols; i++ {
-		for j := 0; i < env.rows; i++ {
-			if EuclidianDistance(uint64(i), uint64(j), ag.coord.X, ag.coord.Y) < MoveRadius {
-				ag.percept = append(ag.percept, Coord{uint64(i), uint64(j)})
-			}
+	for _, other := range env.Agents() {
+		if other.AgentID() == ag.id {
+			continue
+		}
+		dist := EuclideanDistance(ag.coord.X, ag.coord.Y, other.Coord().X, other.Coord().Y)
+		if dist <= float64(MoveRadius) {
+			ag.percept = append(ag.percept, other.Coord())
 		}
 	}
 
@@ -107,7 +109,7 @@ func (ag *Pecheur) Start() {
 }
 func (ag *Pecheur) Act(env *Environment) {
 	if ag.decision == Noop {
-		env.Do(Noop, Coord{}, Coord{}, 0)
+		//plus d'env à modifier donc do nothing
 	} else if ag.decision == Move {
 		if len(ag.percept) > 0 {
 			index := rand.Intn(len(ag.percept))
@@ -116,7 +118,7 @@ func (ag *Pecheur) Act(env *Environment) {
 			dx := float64(int64(ag.target.Y) - int64(ag.coord.Y))
 
 			ag.orientation = math.Atan2(dy, dx)
-			env.Do(Move, ag.coord, ag.target, ag.species)
+
 			ag.coord = ag.target
 		}
 	} else if ag.decision == Catch {
@@ -125,11 +127,22 @@ func (ag *Pecheur) Act(env *Environment) {
 			for j := ag.coord.X - 2; j < ag.coord.X+2; j++ {
 				newc := Coord{i, j}
 				if i < screenHeight && j < screenWidth {
-					env.Do(Catch, ag.coord, newc, ag.species)
+					env.ReplaceAgentByother(ag.coord, newc, ag.species, 2)
 				}
 			}
 		}
 
 	}
 
+}
+
+func (env *Environment) ReplaceAgentByother(c Coord, newc Coord, self int, target int) (err error) {
+
+	for _, agt := range env.ags {
+		if agt.Coord() == newc && agt.Species() == target {
+			env.RemoveAgent(agt)
+			break
+		}
+	}
+	return nil
 }
