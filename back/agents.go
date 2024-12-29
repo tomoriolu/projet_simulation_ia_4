@@ -272,7 +272,7 @@ func (ag *Barracuda) AgentID() AgentID     { return ag.id }
 func (ag *Barracuda) Species() int         { return ag.species }
 func (ag *Barracuda) Coord() Coord         { return ag.coord }
 func (ag *Barracuda) Orientation() float64 { return ag.orientation }
-func (ag *Barracuda) Stop()                { /* Adjust if needed */ }
+func (ag *Barracuda) Stop()                { log.Print("Barracuda peché")/* Adjust if nedded*/ }
 
 func (ag *Barracuda) Start() {
 	log.Printf("%s starting...\n", ag.id)
