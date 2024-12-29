@@ -32,6 +32,14 @@ func NewSimulation(agentCount []int, r float64, c float64, maxDuration time.Dura
 		simu.env.AddAgent(ag)
 		simu.agents = append(simu.agents, ag)
 	}
+	for i := 0; i < agentCount[2]; i++ {
+		id := fmt.Sprintf("Pecheur #%d", i)
+		cap := 9
+		pat := 9
+		ag := NewPecheur(id, &simu.env, r, c, cap, pat)
+		simu.env.AddAgent(ag)
+		simu.agents = append(simu.agents, ag)
+	}
 
 	return
 }
