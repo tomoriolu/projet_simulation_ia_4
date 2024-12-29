@@ -6,7 +6,6 @@ import (
 )
 
 const (
-	MAX_SPEED = 4 //à revoir
 	SECURITYD = 200
 )
 
@@ -17,14 +16,13 @@ const (
 func (ag *Sardine) WrapEdges() {
 	//wrap the entity's position around the screen edges
 	if ag.Coord().X <= 0 || ag.Coord().Y <= 0 || ag.Coord().X >= screenWidth || ag.coord.Y >= screenHeight {
-		ag.coord.X = uint64(rand.Intn(screenHeight))
-		ag.coord.Y = uint64(rand.Intn(screenWidth))
+		ag.coord.X = float64(rand.Intn(screenHeight))
+		ag.coord.Y = float64(rand.Intn(screenWidth))
 		ag.orientation = rand.Float64()
 	}
-
 }
 
-func (ag *Sardine) Distance(otherag Sardine) uint64 {
+func (ag *Sardine) Distance(otherag Sardine) float64 {
 	dx := ag.Coord().X - otherag.Coord().X
 	dy := ag.Coord().Y - otherag.Coord().Y
 	res := dx*dx + dy*dy
@@ -52,21 +50,21 @@ func (ag *Sardine) update() {
 			continue
 		}
 
-		if ag.Distance(other) < uint64(ag.vision) {
+		if ag.Distance(other) < float64(ag.vision) {
 
 			average_velocity.X += other.vitesse.X
 			average_velocity.Y += other.vitesse.Y
 
-			average_position.X += float64(other.coord.X)
-			average_position.Y += float64(other.coord.Y)
+			average_position.X += other.coord.X
+			average_position.Y += other.coord.Y
 
 			if ag.Distance(other) < SECURITYD {
 
 				diffX := ag.coord.X - other.coord.X
 				diffY := ag.coord.Y - other.coord.Y
 
-				average_separation.X += float64(diffX)
-				average_separation.Y += float64(diffY)
+				average_separation.X += diffX
+				average_separation.Y += diffY
 			}
 			numN++
 		}
@@ -81,20 +79,20 @@ func (ag *Sardine) update() {
 		average_position.Y /= float64(numN)
 		average_separation.Y /= float64(numN)
 
-		ag.vitesse.X += average_velocity.X*0.04 + (average_position.X-float64(ag.coord.X))*0.03 - average_separation.X*0.02
-		ag.vitesse.Y += average_velocity.Y*0.04 + (average_position.Y-float64(ag.coord.Y))*0.03 - average_separation.Y*0.02
+		ag.vitesse.X += average_velocity.X*0.01 + (average_position.X-ag.coord.X)*0.05 - average_separation.X*0.01
+		ag.vitesse.Y += average_velocity.Y*0.01 + (average_position.Y-ag.coord.Y)*0.05 - average_separation.Y*0.01
 
 		ag.limitSpeed(float64(8))
-		ax := uint64(ag.vitesse.X) % MAX_SPEED
-		ay := uint64(ag.vitesse.Y) % MAX_SPEED
+		ax := ag.vitesse.X
+		ay := ag.vitesse.Y
 
 		//Considerant un mouvement rectiligne uniforme
 		ag.target.X = ag.coord.X + ax
 		ag.target.Y = ag.coord.Y + ay
 
 		if ag.target.X == ag.coord.X && ag.target.Y == ag.coord.Y {
-			ag.target.X = ag.coord.X + uint64(rand.Intn(4))
-			ag.target.Y = ag.coord.Y + uint64(rand.Intn(4))
+			ag.target.X = ag.coord.X + float64(rand.Intn(4))
+			ag.target.Y = ag.coord.Y + float64(rand.Intn(4))
 			ag.orientation = 0.0
 		}
 
