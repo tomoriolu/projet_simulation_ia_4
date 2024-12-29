@@ -1,11 +1,10 @@
 package front
 
 import (
-	"log"
-
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"gitlab.utc.fr/jtchuend/projetsimulationia04/back"
+	"log"
 )
 
 const (
@@ -18,10 +17,10 @@ type Game struct {
 	SardineImage    *ebiten.Image
 	BarracudaImage  *ebiten.Image
 	Simu            *back.Simu
-	Rows, Cols      int
+	Rows, Cols      float64
 }
 
-func NewGame(simu *back.Simu, rows, cols int) *Game {
+func NewGame(simu *back.Simu, rows, cols float64) *Game {
 	g := &Game{
 		Simu: simu,
 		Rows: rows,
@@ -59,7 +58,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 
 	scaleFactor := 0.2
 
-	//on itère seulement sur les agents maintenant et donc
+	//on itère sur les agents
 	for _, agent := range g.Simu.Env().Agents() {
 
 		//positions de l'agent

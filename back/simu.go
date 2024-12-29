@@ -14,7 +14,7 @@ type Simu struct {
 	done        bool
 }
 
-func NewSimulation(agentCount []int, r int, c int, maxDuration time.Duration) (simu *Simu) {
+func NewSimulation(agentCount []int, r float64, c float64, maxDuration time.Duration) (simu *Simu) {
 	simu = &Simu{}
 	simu.agents = make([]Agent, 0, agentCount[0]+agentCount[1])
 	simu.env = *NewEnvironment([]Agent{}, r, c)
@@ -27,8 +27,8 @@ func NewSimulation(agentCount []int, r int, c int, maxDuration time.Duration) (s
 	}
 
 	for i := 0; i < agentCount[1]; i++ {
-		id := fmt.Sprintf("Barraccuda #%d", i)
-		ag := NewBarraccuda(id, &simu.env, r, c)
+		id := fmt.Sprintf("Barracuda #%d", i)
+		ag := NewBarracuda(id, &simu.env, r, c)
 		simu.env.AddAgent(ag)
 		simu.agents = append(simu.agents, ag)
 	}
@@ -55,12 +55,6 @@ func (simu *Simu) Step() bool {
 		return false
 	}
 
-	// for _, agt := range simu.agents {
-	// 	agt.Percept(&simu.env)
-	// 	agt.Deliberate()
-	// 	agt.Act(&simu.env)
-	// }
-
 	//A voir l'intérer réel de log
 	if time.Since(simu.startTime) > simu.maxDuration {
 		simu.done = true
@@ -69,21 +63,6 @@ func (simu *Simu) Step() bool {
 	}
 
 	return true
-}
-
-func (simu *Simu) Print() {
-	for i := 0; i < simu.env.rows; i++ {
-		for j := 0; j < simu.env.cols; j++ {
-			// Afficher un agent ou un espace vide
-			if simu.env.state[i][j] > 0 {
-				fmt.Print("A ") // "A" pour Agent
-			} else {
-				fmt.Print(". ") // "." pour espace vide
-			}
-		}
-		fmt.Println() // Nouvelle ligne après chaque rangée
-	}
-	fmt.Println() // Ligne vide entre deux affichages successifs
 }
 
 func (simu *Simu) Log() {
