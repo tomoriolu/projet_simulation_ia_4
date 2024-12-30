@@ -14,11 +14,13 @@ const (
 )
 
 type Game struct {
-	BackgroundImage *ebiten.Image
-	SardineImage    *ebiten.Image
-	BarracudaImage  *ebiten.Image
-	Simu            *back.Simu
-	Rows, Cols      int
+	BackgroundImage      *ebiten.Image
+	SardineMaleImage     *ebiten.Image
+	SardineFemaleImage   *ebiten.Image
+	SardineJuvenileImage *ebiten.Image
+	BarracudaImage       *ebiten.Image
+	Simu                 *back.Simu
+	Rows, Cols           int
 }
 
 func NewGame(simu *back.Simu, rows, cols int) *Game {
@@ -34,7 +36,17 @@ func NewGame(simu *back.Simu, rows, cols int) *Game {
 		log.Fatal(err)
 	}
 
-	g.SardineImage, _, err = ebitenutil.NewImageFromFile("sardine_species1.png")
+	g.SardineMaleImage, _, err = ebitenutil.NewImageFromFile("sardine_male.png")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	g.SardineFemaleImage, _, err = ebitenutil.NewImageFromFile("sardine_female.png")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	g.SardineJuvenileImage, _, err = ebitenutil.NewImageFromFile("sardine_species1.png")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -70,10 +82,20 @@ func (g *Game) Draw(screen *ebiten.Image) {
 		//sprite associé à chaque agent
 		var img *ebiten.Image
 		switch agent.Species() {
-		case 1:
-			img = g.SardineImage
-		case 2:
+		case 1: // Sardine
+			if agent.Generation() == 0 { // Juvénile
+				img = g.SardineJuvenileImage
+				scaleFactor = 0.5
+			} else if agent.Sexe() == "male" {
+				img = g.SardineMaleImage
+				scaleFactor = 0.06
+			} else {
+				img = g.SardineFemaleImage
+				scaleFactor = 0.05
+			}
+		case 2: // Barracuda
 			img = g.BarracudaImage
+			scaleFactor = 0.4
 		}
 
 		w, h := img.Size()

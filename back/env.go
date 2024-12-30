@@ -33,9 +33,8 @@ func NewEnvironment(ags []Agent, r int, c int) *Environment {
 	}
 }
 
-func (env *Environment) AddAgent(agt Agent) {
-	env.ags = append(env.ags, agt)
-	env.agentCount++
+func (env *Environment) AddAgent(agent Agent) {
+	env.ags = append(env.ags, agent)
 }
 
 func (env *Environment) Do(a Action, c Coord, newc Coord, species int) (err error) {

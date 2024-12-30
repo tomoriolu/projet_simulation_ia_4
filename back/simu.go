@@ -22,6 +22,7 @@ func NewSimulation(agentCount []int, r int, c int, maxDuration time.Duration) (s
 	for i := 0; i < agentCount[0]; i++ {
 		id := fmt.Sprintf("Sardine #%d", i)
 		ag := NewSardine(id, &simu.env, r, c)
+		ag.SetSexe() // Assigner un sexe
 		simu.env.AddAgent(ag)
 		simu.agents = append(simu.agents, ag)
 	}
