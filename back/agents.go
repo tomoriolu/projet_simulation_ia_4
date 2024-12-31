@@ -73,7 +73,7 @@ func NewSardine(id string, env *Environment, r float64, c float64) *Sardine {
 		target:          Coord{},
 		percept:         []Coord{},
 		hunger:          1,
-		energy:          100,
+		energy:          10,
 		vision:          5,
 		env:             env,
 		species:         1,
@@ -121,7 +121,7 @@ func (ag *Sardine) Start() {
 
 				baseCooldown := 40.0
 				if ag.sprint {
-					baseCooldown /= 1.5
+					baseCooldown /= 1.1
 				}
 				time.Sleep(time.Duration(baseCooldown) * time.Millisecond)
 			}
@@ -259,7 +259,7 @@ func NewBarracuda(id string, env *Environment, width, height float64) *Barracuda
 		speed:       2,
 		hunger:      1,
 		energy:      2,
-		vision:      80,
+		vision:      500,
 		env:         env,
 		species:     2,
 		orientation: 0.0,
@@ -282,7 +282,7 @@ func (ag *Barracuda) Start() {
 			ag.Percept(ag.env)
 			ag.Deliberate()
 			ag.Act(ag.env)
-			time.Sleep(100 * time.Millisecond)
+			time.Sleep(40 * time.Millisecond)
 		}
 	}()
 }
@@ -299,7 +299,7 @@ func (ag *Barracuda) Percept(env *Environment) {
 		}
 		if other.Species() == 1 { // sardine
 			dist := EuclideanDistance(ag.coord.X, ag.coord.Y, other.Coord().X, other.Coord().Y)
-			const chasingDistance = 2.0 // a revoir avec un constante mais il ne faut pas que voir => manger
+			const chasingDistance = 10.0 // a revoir avec un constante mais il ne faut pas que voir => manger
 			if dist <= chasingDistance {
 
 				ag.prey = true
@@ -344,11 +344,15 @@ func (ag *Barracuda) Act(env *Environment) {
 
 	case Move:
 		if len(ag.percept) > 0 {
+			// index := rand.Intn(len(ag.percept))
+			// ag.target = ag.percept[index]
+			// ag.updateOrientation(ag.target)
+			// ag.lastCoord = ag.coord
+			// ag.coord = ag.target
 			index := rand.Intn(len(ag.percept))
 			ag.target = ag.percept[index]
-			ag.updateOrientation(ag.target)
-			ag.lastCoord = ag.coord
-			ag.coord = ag.target
+			steering := ag.calculateSteeringForce(ag.target)
+			ag.updatePosition(steering)
 		}
 
 	case Predate:
@@ -357,10 +361,13 @@ func (ag *Barracuda) Act(env *Environment) {
 		// ag.lastCoord = ag.coord
 		// ag.coord = ag.target
 
-		ag.target = ag.preyTarget
-		ag.updateOrientation(ag.target)
+		// ag.target = ag.preyTarget
+		// ag.updateOrientation(ag.target)
 
-		ag.coord = ag.target
+		// ag.coord = ag.target
+
+		steering := ag.calculateSteeringForce(ag.preyTarget)
+		ag.updatePosition(steering)
 		//l'erreur de panic devrait sûrement être gérée ici
 		env.Do(Predate, ag, ag.target) // e.g., remove sardine if in kill radius
 	}
@@ -377,4 +384,66 @@ func EuclideanDistance(x1, y1, x2, y2 float64) float64 {
 	dx := x2 - x1
 	dy := y2 - y1
 	return math.Sqrt(dx*dx + dy*dy)
+}
+
+func (ag *Barracuda) calculateSteeringForce(target Coord) Coord {
+	// Convertir les coordonnées actuelles et cible en vecteurs
+	desired := Coord{
+		X: target.X - ag.coord.X,
+		Y: target.Y - ag.coord.Y,
+	}
+
+	// Calcul de la distance et normalisation
+	distance := EuclideanDistance(ag.coord.X, ag.coord.Y, target.X, target.Y)
+	magnitude := math.Min(float64(ag.speed), distance) // Limiter à la vitesse max
+	if distance > 0 {
+		desired.X = (desired.X / distance) * magnitude
+		desired.Y = (desired.Y / distance) * magnitude
+	} else {
+		desired.X = 0
+		desired.Y = 0
+	}
+	// Calcul de la force de steering (desired - current velocity)
+	currentVelocity := Coord{
+		X: math.Cos(ag.orientation) * float64(ag.speed),
+		Y: math.Sin(ag.orientation) * float64(ag.speed),
+	}
+	steering := Coord{
+		X: desired.X - currentVelocity.X,
+		Y: desired.Y - currentVelocity.Y,
+	}
+
+	// Limiter la force de steering
+	maxSteeringForce := 4.0 // Constante à ajuster
+	if mag := EuclideanDistance(0, 0, steering.X, steering.Y); mag > maxSteeringForce {
+		steering.X = (steering.X / mag) * maxSteeringForce
+		steering.Y = (steering.Y / mag) * maxSteeringForce
+	}
+
+	return steering
+}
+
+func (ag *Barracuda) updatePosition(steering Coord) {
+	ag.coord.X += steering.X
+	ag.coord.Y += steering.Y
+
+	// Contraindre à rester dans les limites de l'environnement
+	if ag.coord.X < 0 {
+		ag.coord.X = 0
+	}
+	if ag.coord.Y < 0 {
+		ag.coord.Y = 0
+	}
+	if ag.coord.X > ag.env.width {
+		ag.coord.X = ag.env.width
+	}
+	if ag.coord.Y > ag.env.height {
+		ag.coord.Y = ag.env.height
+	}
+
+	// Mettre à jour l'orientation
+	ag.updateOrientation(Coord{
+		X: ag.coord.X + steering.X,
+		Y: ag.coord.Y + steering.Y,
+	})
 }
