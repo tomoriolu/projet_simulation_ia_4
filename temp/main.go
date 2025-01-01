@@ -12,7 +12,7 @@ import (
 func main() {
 	rows, cols := 200., 200.
 	maxDuration := 60 * time.Second
-	simu := back.NewSimulation([]int{50, 3, 1}, rows, cols, maxDuration)
+	simu := back.NewSimulation([]int{50, 10, 1}, rows, cols, maxDuration)
 	simu.Start()
 	//simu.Print()
 	g := front.NewGame(simu, rows, cols)

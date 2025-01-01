@@ -1,7 +1,6 @@
 package back
 
 import (
-	"fmt"
 	"sync"
 )
 
@@ -33,7 +32,7 @@ func (env *Environment) AddAgent(agt Agent) {
 }
 
 func (env *Environment) Do(action Action, predator Agent, targetCoord Coord) error {
-	fmt.Printf("%f", targetCoord)
+	//fmt.Printf("%f", targetCoord)
 	//predator agent a utiliser après pour gérer sa faim TODO Augustin
 	env.Lock()
 	defer env.Unlock()

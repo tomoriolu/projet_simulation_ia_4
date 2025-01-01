@@ -299,7 +299,7 @@ func (ag *Barracuda) Percept(env *Environment) {
 		}
 		if other.Species() == 1 { // sardine
 			dist := EuclideanDistance(ag.coord.X, ag.coord.Y, other.Coord().X, other.Coord().Y)
-			const chasingDistance = 10.0 // a revoir avec un constante mais il ne faut pas que voir => manger
+			const chasingDistance = 10 // a revoir avec un constante mais il ne faut pas que voir => manger
 			if dist <= chasingDistance {
 
 				ag.prey = true
@@ -328,6 +328,7 @@ func (ag *Barracuda) Percept(env *Environment) {
 }
 
 func (ag *Barracuda) Deliberate() {
+
 	if ag.prey {
 		ag.decision = Predate
 	} else if rand.Float64() < 0.1 {
@@ -335,6 +336,7 @@ func (ag *Barracuda) Deliberate() {
 	} else {
 		ag.decision = Move
 	}
+	log.Printf("decision : %v", ag.decision)
 }
 
 func (ag *Barracuda) Act(env *Environment) {
@@ -370,6 +372,8 @@ func (ag *Barracuda) Act(env *Environment) {
 		ag.updatePosition(steering)
 		//l'erreur de panic devrait sûrement être gérée ici
 		env.Do(Predate, ag, ag.target) // e.g., remove sardine if in kill radius
+		ag.prey = false                // Arrête l'état de prédation
+		ag.decision = Move
 	}
 }
 
@@ -387,13 +391,12 @@ func EuclideanDistance(x1, y1, x2, y2 float64) float64 {
 }
 
 func (ag *Barracuda) calculateSteeringForce(target Coord) Coord {
-	// Convertir les coordonnées actuelles et cible en vecteurs
+
 	desired := Coord{
 		X: target.X - ag.coord.X,
 		Y: target.Y - ag.coord.Y,
 	}
 
-	// Calcul de la distance et normalisation
 	distance := EuclideanDistance(ag.coord.X, ag.coord.Y, target.X, target.Y)
 	magnitude := math.Min(float64(ag.speed), distance) // Limiter à la vitesse max
 	if distance > 0 {
@@ -403,7 +406,7 @@ func (ag *Barracuda) calculateSteeringForce(target Coord) Coord {
 		desired.X = 0
 		desired.Y = 0
 	}
-	// Calcul de la force de steering (desired - current velocity)
+	// Calcul of steering force
 	currentVelocity := Coord{
 		X: math.Cos(ag.orientation) * float64(ag.speed),
 		Y: math.Sin(ag.orientation) * float64(ag.speed),
@@ -413,8 +416,7 @@ func (ag *Barracuda) calculateSteeringForce(target Coord) Coord {
 		Y: desired.Y - currentVelocity.Y,
 	}
 
-	// Limiter la force de steering
-	maxSteeringForce := 4.0 // Constante à ajuster
+	maxSteeringForce := 4.0 // Constant to determine
 	if mag := EuclideanDistance(0, 0, steering.X, steering.Y); mag > maxSteeringForce {
 		steering.X = (steering.X / mag) * maxSteeringForce
 		steering.Y = (steering.Y / mag) * maxSteeringForce
@@ -426,8 +428,7 @@ func (ag *Barracuda) calculateSteeringForce(target Coord) Coord {
 func (ag *Barracuda) updatePosition(steering Coord) {
 	ag.coord.X += steering.X
 	ag.coord.Y += steering.Y
-
-	// Contraindre à rester dans les limites de l'environnement
+	//force to stay within the environnment
 	if ag.coord.X < 0 {
 		ag.coord.X = 0
 	}
@@ -440,8 +441,6 @@ func (ag *Barracuda) updatePosition(steering Coord) {
 	if ag.coord.Y > ag.env.height {
 		ag.coord.Y = ag.env.height
 	}
-
-	// Mettre à jour l'orientation
 	ag.updateOrientation(Coord{
 		X: ag.coord.X + steering.X,
 		Y: ag.coord.Y + steering.Y,
