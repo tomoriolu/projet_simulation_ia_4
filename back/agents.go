@@ -74,7 +74,7 @@ func NewSardine(id string, env *Environment, r float64, c float64) *Sardine {
 		percept:         []Coord{},
 		hunger:          1,
 		energy:          10,
-		vision:          5,
+		vision:          40,
 		env:             env,
 		species:         1,
 		orientation:     0.00,
@@ -185,8 +185,8 @@ func (ag *Sardine) Act(env *Environment) {
 		ag.sprint = true
 
 		// aléatoire pour éviter les cyles dans l'algo de Boid
-		ag.vitesse.X += (float64(rand.Intn(3)) - 1) * 0.05
-		ag.vitesse.Y += (float64(rand.Intn(3)) - 1) * 0.05
+		ag.vitesse.X += (float64(rand.Intn(3)) - 1) * 0.1
+		ag.vitesse.Y += (float64(rand.Intn(3)) - 1) * 0.1
 
 		ag.update()
 
@@ -299,7 +299,7 @@ func (ag *Barracuda) Percept(env *Environment) {
 		}
 		if other.Species() == 1 { // sardine
 			dist := EuclideanDistance(ag.coord.X, ag.coord.Y, other.Coord().X, other.Coord().Y)
-			const chasingDistance = 10 // a revoir avec un constante mais il ne faut pas que voir => manger
+			const chasingDistance = 40 // a revoir avec un constante mais il ne faut pas que voir => manger
 			if dist <= chasingDistance {
 
 				ag.prey = true
@@ -310,7 +310,6 @@ func (ag *Barracuda) Percept(env *Environment) {
 			}
 		}
 	}
-	//TODO Augustin, Baracuda moving behavior
 	MoveRange := 1
 	for dx := -MoveRange; dx <= MoveRange; dx++ {
 		for dy := -MoveRange; dy <= MoveRange; dy++ {

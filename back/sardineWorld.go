@@ -79,8 +79,8 @@ func (ag *Sardine) update() {
 		average_position.Y /= float64(numN)
 		average_separation.Y /= float64(numN)
 
-		ag.vitesse.X += average_velocity.X*0.01 + (average_position.X-ag.coord.X)*0.05 - average_separation.X*0.01
-		ag.vitesse.Y += average_velocity.Y*0.01 + (average_position.Y-ag.coord.Y)*0.05 - average_separation.Y*0.01
+		ag.vitesse.X += average_velocity.X*0.02 + (average_position.X-ag.coord.X)*0.06 - average_separation.X*0.01
+		ag.vitesse.Y += average_velocity.Y*0.02 + (average_position.Y-ag.coord.Y)*0.06 - average_separation.Y*0.01
 
 		ag.limitSpeed(float64(8))
 		ax := ag.vitesse.X
