@@ -128,7 +128,7 @@ func (ag *Sardine) Cohesion() {
 // mettre à jour génération=0 quand il y'a reproduction afin d'afficher le petit (sardine)
 func (ag *Sardine) Reproduce(r, c float64) *Sardine {
 	now := time.Now()
-	reproductionCooldown := 5 * time.Second // Cooldown de reproduction
+	reproductionCooldown := 15 * time.Second // Cooldown de reproduction
 
 	for _, agent := range ag.env.ags {
 		if otherSardine, ok := agent.(*Sardine); ok && otherSardine != ag {
