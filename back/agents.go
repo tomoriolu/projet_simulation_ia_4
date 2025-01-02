@@ -15,6 +15,7 @@ type Agent interface {
 	Coord() Coord
 	Species() int
 	Orientation() float64
+	Vision() float64
 	AgentID() AgentID
 	Stop()
 }
@@ -50,7 +51,8 @@ type Sardine struct {
 	percept         []Coord
 	hunger          int
 	energy          int
-	vision          int
+	boidvision      float64
+	vision          float64
 	env             *Environment
 	species         int
 	orientation     float64
@@ -58,7 +60,7 @@ type Sardine struct {
 	done            chan struct{}
 	predator        bool
 	predatorsCoords []Coord
-	vitesse         Vector
+	speed           Vector
 	sprint          bool
 }
 
@@ -74,7 +76,8 @@ func NewSardine(id string, env *Environment, r float64, c float64) *Sardine {
 		percept:         []Coord{},
 		hunger:          1,
 		energy:          10,
-		vision:          5,
+		boidvision:      70,
+		vision:          40,
 		env:             env,
 		species:         1,
 		orientation:     0.00,
@@ -82,7 +85,7 @@ func NewSardine(id string, env *Environment, r float64, c float64) *Sardine {
 		done:            make(chan struct{}),
 		predator:        false,
 		predatorsCoords: []Coord{},
-		vitesse:         Vector{0, 0},
+		speed:           Vector{0, 0},
 		sprint:          false,
 	}
 	SetSardines = append(SetSardines, NewS)
@@ -101,8 +104,16 @@ func (ag *Sardine) Coord() Coord {
 	return ag.coord
 }
 
+func (ag *Sardine) Vision() float64 {
+	return ag.vision
+}
+
 func (ag *Sardine) Orientation() float64 {
 	return ag.orientation
+}
+
+func (ag *Sardine) BoidVision() float64 {
+	return ag.boidvision
 }
 
 func (ag *Sardine) Start() {
@@ -185,8 +196,8 @@ func (ag *Sardine) Act(env *Environment) {
 		ag.sprint = true
 
 		// aléatoire pour éviter les cyles dans l'algo de Boid
-		ag.vitesse.X += (float64(rand.Intn(3)) - 1) * 0.05
-		ag.vitesse.Y += (float64(rand.Intn(3)) - 1) * 0.05
+		ag.speed.X += (float64(rand.Intn(3)) - 1) * 0.1
+		ag.speed.Y += (float64(rand.Intn(3)) - 1) * 0.1
 
 		ag.update()
 
@@ -240,7 +251,7 @@ type Barracuda struct {
 	speed       int
 	hunger      int
 	energy      int
-	vision      int
+	vision      float64
 	env         *Environment
 	species     int
 	orientation float64
@@ -274,6 +285,7 @@ func (ag *Barracuda) Species() int         { return ag.species }
 func (ag *Barracuda) Coord() Coord         { return ag.coord }
 func (ag *Barracuda) Orientation() float64 { return ag.orientation }
 func (ag *Barracuda) Stop()                { log.Print("Barracuda peché") /* Adjust if nedded*/ }
+func (ag *Barracuda) Vision() float64      { return ag.vision }
 
 func (ag *Barracuda) Start() {
 	log.Printf("%s starting...\n", ag.id)
@@ -299,7 +311,7 @@ func (ag *Barracuda) Percept(env *Environment) {
 		}
 		if other.Species() == 1 { // sardine
 			dist := EuclideanDistance(ag.coord.X, ag.coord.Y, other.Coord().X, other.Coord().Y)
-			const chasingDistance = 1 // a revoir avec un constante mais il ne faut pas que voir => manger
+			const chasingDistance = 40 // a revoir avec un constante mais il ne faut pas que voir => manger
 			if dist <= chasingDistance {
 
 				ag.prey = true
@@ -310,7 +322,6 @@ func (ag *Barracuda) Percept(env *Environment) {
 			}
 		}
 	}
-	//TODO Augustin, Baracuda moving behavior
 	MoveRange := 1
 	for dx := -MoveRange; dx <= MoveRange; dx++ {
 		for dy := -MoveRange; dy <= MoveRange; dy++ {
@@ -398,7 +409,7 @@ func (ag *Barracuda) calculateSteeringForce(target Coord) Coord {
 	}
 
 	distance := EuclideanDistance(ag.coord.X, ag.coord.Y, target.X, target.Y)
-	magnitude := math.Min(float64(ag.speed), distance) // Limiter à la vitesse max
+	magnitude := math.Min(float64(ag.speed), distance) // Limiter à la speed max
 	if distance > 0 {
 		desired.X = (desired.X / distance) * magnitude
 		desired.Y = (desired.Y / distance) * magnitude
