@@ -43,47 +43,64 @@ type Vector struct {
 type AgentID string
 
 type Sardine struct {
-	id              AgentID
-	decision        Action
-	coord           Coord
-	target          Coord
-	percept         []Coord
-	hunger          int
-	energy          int
-	vision          int
-	env             *Environment
-	species         int
-	orientation     float64
-	lastCoord       Coord
-	done            chan struct{}
-	predator        bool
-	predatorsCoords []Coord
-	vitesse         Vector
-	sprint          bool
+	id                   AgentID
+	decision             Action
+	coord                Coord
+	target               Coord
+	percept              []Coord
+	hunger               int
+	energy               int
+	vision               int
+	env                  *Environment
+	species              int
+	orientation          float64
+	lastCoord            Coord
+	done                 chan struct{}
+	predator             bool
+	predatorsCoords      []Coord
+	vitesse              Vector
+	sprint               bool
+	lastReproductionTime time.Time
+	//sexe            string // "male" ou "female"
+	//generation      int    // 0 = juvénile, 1 = adulte
+
 }
+
+// Méthode pour récupérer la génération de la sardine
+/*func (ag *Sardine) Generation() int {
+	return ag.generation
+}
+
+// Méthode pour récupérer le sexe de la sardine
+func (ag *Sardine) Sexe() string {
+	return ag.sexe
+}*/
 
 // set de sardines
 var SetSardines []Sardine
 
 func NewSardine(id string, env *Environment, r float64, c float64) *Sardine {
 	NewS := Sardine{
-		id:              AgentID(id),
-		decision:        Move,
-		coord:           Coord{X: float64(rand.Intn(int(r))), Y: float64(rand.Intn(int(c)))},
-		target:          Coord{},
-		percept:         []Coord{},
-		hunger:          1,
-		energy:          10,
-		vision:          5,
-		env:             env,
-		species:         1,
-		orientation:     0.00,
-		lastCoord:       Coord{0, 0},
-		done:            make(chan struct{}),
-		predator:        false,
-		predatorsCoords: []Coord{},
-		vitesse:         Vector{0, 0},
-		sprint:          false,
+		id:                   AgentID(id),
+		decision:             Move,
+		coord:                Coord{X: float64(rand.Intn(int(r))), Y: float64(rand.Intn(int(c)))},
+		target:               Coord{},
+		percept:              []Coord{},
+		hunger:               1,
+		energy:               50,
+		vision:               50,
+		env:                  env,
+		species:              1,
+		orientation:          0.00,
+		lastCoord:            Coord{0, 0},
+		done:                 make(chan struct{}),
+		predator:             false,
+		predatorsCoords:      []Coord{},
+		vitesse:              Vector{X: rand.Float64()*2 - 1, Y: rand.Float64()*2 - 1},
+		sprint:               false,
+		lastReproductionTime: time.Time{},
+		//sexe:            "",
+		//generation:      1,
 	}
 	SetSardines = append(SetSardines, NewS)
 	return &NewS
@@ -119,7 +136,7 @@ func (ag *Sardine) Start() {
 				ag.Deliberate()
 				ag.Act(env)
 
-				baseCooldown := 40.0
+				baseCooldown := 100.0
 				if ag.sprint {
 					baseCooldown /= 1.1
 				}
@@ -188,7 +205,7 @@ func (ag *Sardine) Act(env *Environment) {
 		ag.vitesse.X += (float64(rand.Intn(3)) - 1) * 0.05
 		ag.vitesse.Y += (float64(rand.Intn(3)) - 1) * 0.05
 
-		ag.update()
+		ag.update(env)
 
 		dy := ag.target.X - ag.coord.X
 		dx := ag.target.Y - ag.coord.Y

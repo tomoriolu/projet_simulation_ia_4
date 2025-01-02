@@ -30,20 +30,20 @@ func NewGame(simu *back.Simu, rows, cols float64) *Game {
 	}
 
 	var err error
-	g.BackgroundImage, _, err = ebitenutil.NewImageFromFile("front/images/background/background_test.PNG")
+	g.BackgroundImage, _, err = ebitenutil.NewImageFromFile("background_test.PNG")
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	g.SardineImage, _, err = ebitenutil.NewImageFromFile("front/images/agents/sardine_species1.png")
+	g.SardineImage, _, err = ebitenutil.NewImageFromFile("sardine_species1.png")
 	if err != nil {
 		log.Fatal(err)
 	}
-	g.BarracudaImage, _, err = ebitenutil.NewImageFromFile("front/images/agents/barracuda_species2.png")
+	g.BarracudaImage, _, err = ebitenutil.NewImageFromFile("barracuda_species2.png")
 	if err != nil {
 		log.Fatal(err)
 	}
-	g.PecheurImage, _, err = ebitenutil.NewImageFromFile("front/images/canneApeche.png")
+	g.PecheurImage, _, err = ebitenutil.NewImageFromFile("canneApeche.png")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -77,6 +77,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 		switch agent.Species() {
 		case 1:
 			img = g.SardineImage
+
 		case 2:
 			img = g.BarracudaImage
 

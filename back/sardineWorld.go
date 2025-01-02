@@ -1,8 +1,11 @@
 package back
 
 import (
+	"fmt"
+	"log"
 	"math"
 	"math/rand"
+	"time"
 )
 
 const (
@@ -29,15 +32,16 @@ func (ag *Sardine) Distance(otherag Sardine) float64 {
 	return res
 }
 
-func (ag *Sardine) limitSpeed(maxspeed float64) {
-	mag := math.Sqrt(ag.vitesse.X*ag.vitesse.X + ag.vitesse.Y*ag.vitesse.Y)
-	if mag > maxspeed {
-		ag.vitesse.X = (ag.vitesse.X / mag) * maxspeed
-		ag.vitesse.Y = (ag.vitesse.Y / mag) * maxspeed
+func (ag *Sardine) limitSpeed(maxSpeed float64) {
+	speed := math.Sqrt(ag.vitesse.X*ag.vitesse.X + ag.vitesse.Y*ag.vitesse.Y)
+	if speed > 0 && speed > maxSpeed { // Vérifier que la vitesse n'est pas zéro
+		factor := maxSpeed / speed
+		ag.vitesse.X *= factor
+		ag.vitesse.Y *= factor
 	}
 }
 
-func (ag *Sardine) update() {
+func (ag *Sardine) update(env *Environment) {
 
 	average_velocity := Vector{0, 0}
 	average_position := Vector{0, 0}
@@ -48,6 +52,14 @@ func (ag *Sardine) update() {
 	for _, other := range SetSardines {
 		if &other == ag {
 			continue
+		}
+		// Tentative de reproduction
+		rows, cols := 200., 200.
+		newSardine := ag.Reproduce(rows, cols)
+		if newSardine != nil {
+			log.Printf("Reproduction: %s + %s -> %s", ag.id, other.id, newSardine.id)
+			env.AddAgent(newSardine)
+			SetSardines = append(SetSardines, *newSardine) // Ajouter la nouvelle sardine à l'ensemble
 		}
 
 		if ag.Distance(other) < float64(ag.vision) {
@@ -110,4 +122,51 @@ func (ag *Sardine) Direction() {
 func (ag *Sardine) Cohesion() {
 	// TODO Joyce faut-il refactor la cohesion dedans ou supprimer?
 	// identifier la sardine la plus proche, et aller vers elle
+}
+
+// Reproduce gère la reproduction des sardines
+// mettre à jour génération=0 quand il y'a reproduction afin d'afficher le petit (sardine)
+func (ag *Sardine) Reproduce(r, c float64) *Sardine {
+	now := time.Now()
+	reproductionCooldown := 5 * time.Second // Cooldown de reproduction
+
+	for _, agent := range ag.env.ags {
+		if otherSardine, ok := agent.(*Sardine); ok && otherSardine != ag {
+			if EuclideanDistance(ag.coord.X, ag.coord.Y, otherSardine.coord.X, otherSardine.coord.Y) < 10 &&
+				now.Sub(ag.lastReproductionTime) > reproductionCooldown &&
+				now.Sub(otherSardine.lastReproductionTime) > reproductionCooldown {
+
+				// Créer une nouvelle sardine
+				newSardineID := fmt.Sprintf("Sardine #%d", rand.Intn(1000))
+				newSardine := NewSardine(newSardineID, ag.env, r, c)
+
+				// Positionner le bébé au centre des parents
+				newSardine.coord.X = (ag.coord.X + otherSardine.coord.X) / 2
+				newSardine.coord.Y = (ag.coord.Y + otherSardine.coord.Y) / 2
+
+				// Héritage des capacités du parent
+				newSardine.vision = ag.vision     // Hériter de la vision du parent
+				newSardine.energy = ag.energy / 2 // Energie initiale pour le bébé (ou un autre ratio)
+				newSardine.vitesse = Vector{
+					X: ag.vitesse.X * 0.8, // Vitesse réduite pour le bébé
+					Y: ag.vitesse.Y * 0.8,
+				}
+				newSardine.orientation = rand.Float64() * 2 * math.Pi // Orientation aléatoire
+
+				// Ajouter la nouvelle sardine à l'environnement
+				ag.env.AddAgent(newSardine)
+
+				// Démarrer la boucle de vie du bébé
+				newSardine.Start()
+
+				// Mettre à jour les temps de reproduction
+				ag.lastReproductionTime = now
+				otherSardine.lastReproductionTime = now
+
+				// Retourner la nouvelle sardine
+				return newSardine
+			}
+		}
+	}
+	return nil
 }

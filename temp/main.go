@@ -11,8 +11,8 @@ import (
 
 func main() {
 	rows, cols := 200., 200.
-	maxDuration := 60 * time.Second
-	simu := back.NewSimulation([]int{50, 3, 1}, rows, cols, maxDuration)
+	maxDuration := 1600 * time.Second
+	simu := back.NewSimulation([]int{20, 3, 1}, rows, cols, maxDuration)
 	simu.Start()
 	//simu.Print()
 	g := front.NewGame(simu, rows, cols)
