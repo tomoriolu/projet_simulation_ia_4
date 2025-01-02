@@ -299,7 +299,7 @@ func (ag *Barracuda) Percept(env *Environment) {
 		}
 		if other.Species() == 1 { // sardine
 			dist := EuclideanDistance(ag.coord.X, ag.coord.Y, other.Coord().X, other.Coord().Y)
-			const chasingDistance = 10 // a revoir avec un constante mais il ne faut pas que voir => manger
+			const chasingDistance = 1 // a revoir avec un constante mais il ne faut pas que voir => manger
 			if dist <= chasingDistance {
 
 				ag.prey = true
@@ -328,7 +328,7 @@ func (ag *Barracuda) Percept(env *Environment) {
 }
 
 func (ag *Barracuda) Deliberate() {
-
+	log.Printf("predator ? : %v", ag.prey)
 	if ag.prey {
 		ag.decision = Predate
 	} else if rand.Float64() < 0.1 {
