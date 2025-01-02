@@ -62,9 +62,13 @@ func (ag *Pecheur) Coord() Coord {
 func (ag *Pecheur) Orientation() float64 {
 	return ag.orientation
 }
+
+func (ag *Pecheur) Vision() float64 { return 0.0 }
+
 func (ag *Pecheur) Stop() {
 	//unimplemented
 }
+
 func (ag *Pecheur) Percept(env *Environment) {
 	for _, other := range env.Agents() {
 		if other.AgentID() == ag.id {
@@ -77,6 +81,7 @@ func (ag *Pecheur) Percept(env *Environment) {
 	}
 
 }
+
 func (ag *Pecheur) Deliberate() {
 	// il a une probabilité croissante avec sa capacité, d'attraper un poisson
 	// il bouge ou pas en fonction de sa patience
@@ -95,6 +100,7 @@ func (ag *Pecheur) Deliberate() {
 	}
 
 }
+
 func (ag *Pecheur) Start() {
 	log.Printf("%s starting...\n", ag.id)
 	go func() {
@@ -107,6 +113,7 @@ func (ag *Pecheur) Start() {
 		}
 	}()
 }
+
 func (ag *Pecheur) Act(env *Environment) {
 	if ag.decision == Noop {
 		//plus d'env à modifier donc do nothing
@@ -133,7 +140,6 @@ func (ag *Pecheur) Act(env *Environment) {
 		}
 
 	}
-
 }
 
 func (env *Environment) ReplaceAgentByother(c Coord, newc Coord, self int, target int) (err error) {

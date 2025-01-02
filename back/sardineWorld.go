@@ -30,10 +30,10 @@ func (ag *Sardine) Distance(otherag Sardine) float64 {
 }
 
 func (ag *Sardine) limitSpeed(maxspeed float64) {
-	mag := math.Sqrt(ag.vitesse.X*ag.vitesse.X + ag.vitesse.Y*ag.vitesse.Y)
+	mag := math.Sqrt(ag.speed.X*ag.speed.X + ag.speed.Y*ag.speed.Y)
 	if mag > maxspeed {
-		ag.vitesse.X = (ag.vitesse.X / mag) * maxspeed
-		ag.vitesse.Y = (ag.vitesse.Y / mag) * maxspeed
+		ag.speed.X = (ag.speed.X / mag) * maxspeed
+		ag.speed.Y = (ag.speed.Y / mag) * maxspeed
 	}
 }
 
@@ -50,10 +50,10 @@ func (ag *Sardine) update() {
 			continue
 		}
 
-		if ag.Distance(other) < float64(ag.vision) {
+		if (ag.Distance(other) < ag.BoidVision()) && other.vision != Flee {
 
-			average_velocity.X += other.vitesse.X
-			average_velocity.Y += other.vitesse.Y
+			average_velocity.X += other.speed.X
+			average_velocity.Y += other.speed.Y
 
 			average_position.X += other.coord.X
 			average_position.Y += other.coord.Y
@@ -79,12 +79,12 @@ func (ag *Sardine) update() {
 		average_position.Y /= float64(numN)
 		average_separation.Y /= float64(numN)
 
-		ag.vitesse.X += average_velocity.X*0.02 + (average_position.X-ag.coord.X)*0.06 - average_separation.X*0.01
-		ag.vitesse.Y += average_velocity.Y*0.02 + (average_position.Y-ag.coord.Y)*0.06 - average_separation.Y*0.01
+		ag.speed.X += average_velocity.X*0.02 + (average_position.X-ag.coord.X)*0.06 - average_separation.X*0.01
+		ag.speed.Y += average_velocity.Y*0.02 + (average_position.Y-ag.coord.Y)*0.06 - average_separation.Y*0.01
 
 		ag.limitSpeed(float64(8))
-		ax := ag.vitesse.X
-		ay := ag.vitesse.Y
+		ax := ag.speed.X
+		ay := ag.speed.Y
 
 		//Considerant un mouvement rectiligne uniforme
 		ag.target.X = ag.coord.X + ax
