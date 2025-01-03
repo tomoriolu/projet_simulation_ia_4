@@ -1,7 +1,6 @@
 package back
 
 import (
-	"fmt"
 	"sync"
 )
 
@@ -33,13 +32,13 @@ func (env *Environment) AddAgent(agt Agent) {
 }
 
 func (env *Environment) Do(action Action, predator Agent, targetCoord Coord) error {
-	fmt.Printf("%f", targetCoord)
+	//fmt.Printf("%f", targetCoord)
 	//predator agent a utiliser après pour gérer sa faim TODO Augustin
 	env.Lock()
 	defer env.Unlock()
 
 	if action == Predate {
-		const killRadius = 2.0
+		const killRadius = 20.0
 		for _, agt := range env.ags {
 			if agt.Species() == 1 { // sardine
 				dist := EuclideanDistance(
@@ -83,6 +82,17 @@ func (env *Environment) RemoveAgent(agt Agent) {
 			newAgents = append(newAgents, agent)
 		}
 	}
+
+	if agt.Species() == 1 {
+		var newSetSardines []Sardine
+		for _, agent := range SetSardines {
+			if agent.AgentID() != agt.AgentID() {
+				newSetSardines = append(newSetSardines, agent)
+			}
+		}
+		SetSardines = newSetSardines
+	}
+
 	env.ags = newAgents
 	env.agentCount = len(newAgents)
 }

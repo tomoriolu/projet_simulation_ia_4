@@ -32,12 +32,11 @@ func (ag *Sardine) Distance(otherag Sardine) float64 {
 	return res
 }
 
-func (ag *Sardine) limitSpeed(maxSpeed float64) {
-	speed := math.Sqrt(ag.vitesse.X*ag.vitesse.X + ag.vitesse.Y*ag.vitesse.Y)
-	if speed > 0 && speed > maxSpeed { // Vérifier que la vitesse n'est pas zéro
-		factor := maxSpeed / speed
-		ag.vitesse.X *= factor
-		ag.vitesse.Y *= factor
+func (ag *Sardine) limitSpeed(maxspeed float64) {
+	mag := math.Sqrt(ag.speed.X*ag.speed.X + ag.speed.Y*ag.speed.Y)
+	if mag > maxspeed {
+		ag.speed.X = (ag.speed.X / mag) * maxspeed
+		ag.speed.Y = (ag.speed.Y / mag) * maxspeed
 	}
 }
 
@@ -62,10 +61,10 @@ func (ag *Sardine) update(env *Environment) {
 			SetSardines = append(SetSardines, *newSardine) // Ajouter la nouvelle sardine à l'ensemble
 		}
 
-		if ag.Distance(other) < float64(ag.vision) {
+		if (ag.Distance(other) < ag.BoidVision()) && other.vision != Flee {
 
-			average_velocity.X += other.vitesse.X
-			average_velocity.Y += other.vitesse.Y
+			average_velocity.X += other.speed.X
+			average_velocity.Y += other.speed.Y
 
 			average_position.X += other.coord.X
 			average_position.Y += other.coord.Y
@@ -91,12 +90,12 @@ func (ag *Sardine) update(env *Environment) {
 		average_position.Y /= float64(numN)
 		average_separation.Y /= float64(numN)
 
-		ag.vitesse.X += average_velocity.X*0.01 + (average_position.X-ag.coord.X)*0.05 - average_separation.X*0.01
-		ag.vitesse.Y += average_velocity.Y*0.01 + (average_position.Y-ag.coord.Y)*0.05 - average_separation.Y*0.01
+		ag.speed.X += average_velocity.X*0.02 + (average_position.X-ag.coord.X)*0.06 - average_separation.X*0.01
+		ag.speed.Y += average_velocity.Y*0.02 + (average_position.Y-ag.coord.Y)*0.06 - average_separation.Y*0.01
 
 		ag.limitSpeed(float64(8))
-		ax := ag.vitesse.X
-		ay := ag.vitesse.Y
+		ax := ag.speed.X
+		ay := ag.speed.Y
 
 		//Considerant un mouvement rectiligne uniforme
 		ag.target.X = ag.coord.X + ax
@@ -147,9 +146,9 @@ func (ag *Sardine) Reproduce(r, c float64) *Sardine {
 				// Héritage des capacités du parent
 				newSardine.vision = ag.vision     // Hériter de la vision du parent
 				newSardine.energy = ag.energy / 2 // Energie initiale pour le bébé (ou un autre ratio)
-				newSardine.vitesse = Vector{
-					X: ag.vitesse.X * 0.8, // Vitesse réduite pour le bébé
-					Y: ag.vitesse.Y * 0.8,
+				newSardine.speed = Vector{
+					X: ag.speed.X * 0.8, // Vitesse réduite pour le bébé
+					Y: ag.speed.Y * 0.8,
 				}
 				newSardine.orientation = rand.Float64() * 2 * math.Pi // Orientation aléatoire
 

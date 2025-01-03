@@ -77,7 +77,14 @@ func (g *Game) Draw(screen *ebiten.Image) {
 		switch agent.Species() {
 		case 1:
 			img = g.SardineImage
+			coord = agent.Coord()
 
+			//pour voir les zones de Boid des sardines
+			/*			if sardine, ok := agent.(*back.Sardine); ok {
+						boidCircleSize := sardine.BoidVision()
+						radius := boidCircleSize // Just an example
+						ebitenutil.DrawCircle(screen, x, y, radius, image.Opaque)
+					}*/
 		case 2:
 			img = g.BarracudaImage
 
