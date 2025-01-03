@@ -130,7 +130,7 @@ func (ag *Sardine) Start() {
 				ag.Deliberate()
 				ag.Act(env)
 
-				baseCooldown := 40.0
+				baseCooldown := 60.0
 				if ag.sprint {
 					baseCooldown /= 1.1
 				}
@@ -145,6 +145,10 @@ func (ag *Sardine) Stop() {
 }
 
 func (ag *Sardine) Percept(env *Environment) {
+	env.RLock()
+	defer func() {
+		env.RUnlock()
+	}()
 	ag.percept = nil
 	ag.predator = false
 	ag.predatorsCoords = nil
@@ -257,7 +261,10 @@ type Barracuda struct {
 	orientation float64
 	lastCoord   Coord
 	prey        bool
-	preyTarget  Coord
+	preyTarget  AgentID
+	coordTarget Coord
+	count       int
+	moveCount   int
 }
 
 func NewBarracuda(id string, env *Environment, width, height float64) *Barracuda {
@@ -276,7 +283,10 @@ func NewBarracuda(id string, env *Environment, width, height float64) *Barracuda
 		orientation: 0.0,
 		lastCoord:   Coord{0, 0},
 		prey:        false,
-		preyTarget:  Coord{0, 0},
+		preyTarget:  "",
+		coordTarget: Coord{0, 0},
+		count:       0,
+		moveCount:   0,
 	}
 }
 
@@ -286,6 +296,7 @@ func (ag *Barracuda) Coord() Coord         { return ag.coord }
 func (ag *Barracuda) Orientation() float64 { return ag.orientation }
 func (ag *Barracuda) Stop()                { log.Print("Barracuda peché") /* Adjust if nedded*/ }
 func (ag *Barracuda) Vision() float64      { return ag.vision }
+func (ag *Barracuda) PreyTarget() AgentID  { return ag.preyTarget }
 
 func (ag *Barracuda) Start() {
 	log.Printf("%s starting...\n", ag.id)
@@ -294,34 +305,18 @@ func (ag *Barracuda) Start() {
 			ag.Percept(ag.env)
 			ag.Deliberate()
 			ag.Act(ag.env)
+			//log.Printf("coord :%v", ag.coord)
 			time.Sleep(40 * time.Millisecond)
 		}
 	}()
 }
 
 func (ag *Barracuda) Percept(env *Environment) {
-	ag.decision = Noop
-	ag.prey = false
-	ag.preyTarget = Coord{0, 0}
+	env.RLock()
+	defer func() {
+		env.RUnlock()
+	}()
 	ag.percept = nil
-
-	for _, other := range env.Agents() {
-		if other.AgentID() == ag.id {
-			continue
-		}
-		if other.Species() == 1 { // sardine
-			dist := EuclideanDistance(ag.coord.X, ag.coord.Y, other.Coord().X, other.Coord().Y)
-			const chasingDistance = 40 // a revoir avec un constante mais il ne faut pas que voir => manger
-			if dist <= chasingDistance {
-
-				ag.prey = true
-				if ag.preyTarget == (Coord{0, 0}) ||
-					dist < EuclideanDistance(ag.coord.X, ag.coord.Y, ag.preyTarget.X, ag.preyTarget.Y) {
-					ag.preyTarget = other.Coord()
-				}
-			}
-		}
-	}
 	MoveRange := 1
 	for dx := -MoveRange; dx <= MoveRange; dx++ {
 		for dy := -MoveRange; dy <= MoveRange; dy++ {
@@ -336,16 +331,40 @@ func (ag *Barracuda) Percept(env *Environment) {
 			}
 		}
 	}
+	index := rand.Intn(len(ag.percept))
+	ag.target = ag.percept[index]
+
+	if !ag.prey {
+		for _, other := range env.Agents() {
+			if other.AgentID() == ag.id {
+				continue
+			}
+			if other.Species() == 1 { // sardine
+				ag.count = 100
+				dist := EuclideanDistance(ag.coord.X, ag.coord.Y, other.Coord().X, other.Coord().Y)
+				const chasingDistance = 10 // a revoir avec un constante mais il ne faut pas que voir => manger
+				if dist <= chasingDistance {
+
+					ag.prey = true
+					if dist < EuclideanDistance(ag.coord.X, ag.coord.Y, ag.coordTarget.X, ag.coordTarget.Y) {
+						ag.preyTarget = other.AgentID()
+						ag.coordTarget = other.Coord()
+					}
+				}
+			}
+		}
+
+	}
 }
 
 func (ag *Barracuda) Deliberate() {
 	log.Printf("predator ? : %v", ag.prey)
-	if ag.prey {
+	if ag.prey && ag.count >= 0 {
 		ag.decision = Predate
-	} else if rand.Float64() < 0.1 {
-		ag.decision = Noop
+		ag.count = ag.count - 1
 	} else {
 		ag.decision = Move
+		ag.moveCount = ag.moveCount - 1
 	}
 	log.Printf("decision : %v", ag.decision)
 }
@@ -362,8 +381,7 @@ func (ag *Barracuda) Act(env *Environment) {
 			// ag.updateOrientation(ag.target)
 			// ag.lastCoord = ag.coord
 			// ag.coord = ag.target
-			index := rand.Intn(len(ag.percept))
-			ag.target = ag.percept[index]
+
 			steering := ag.calculateSteeringForce(ag.target)
 			ag.updatePosition(steering)
 		}
@@ -379,12 +397,10 @@ func (ag *Barracuda) Act(env *Environment) {
 
 		// ag.coord = ag.target
 
-		steering := ag.calculateSteeringForce(ag.preyTarget)
+		steering := ag.calculateSteeringForce(ag.coordTarget)
 		ag.updatePosition(steering)
-		//l'erreur de panic devrait sûrement être gérée ici
-		env.Do(Predate, ag, ag.target) // e.g., remove sardine if in kill radius
-		ag.prey = false                // Arrête l'état de prédation
-		ag.decision = Move
+		env.Do(Predate, *ag)
+
 	}
 }
 
@@ -427,7 +443,7 @@ func (ag *Barracuda) calculateSteeringForce(target Coord) Coord {
 		Y: desired.Y - currentVelocity.Y,
 	}
 
-	maxSteeringForce := 4.0 // Constant to determine
+	maxSteeringForce := 10.0 // Constant to determine
 	if mag := EuclideanDistance(0, 0, steering.X, steering.Y); mag > maxSteeringForce {
 		steering.X = (steering.X / mag) * maxSteeringForce
 		steering.Y = (steering.Y / mag) * maxSteeringForce
@@ -456,4 +472,20 @@ func (ag *Barracuda) updatePosition(steering Coord) {
 		X: ag.coord.X + steering.X,
 		Y: ag.coord.Y + steering.Y,
 	})
+}
+
+func getAgentLock(env *Environment, id AgentID) Agent {
+	env.RLock()
+	defer env.RUnlock()
+	//log.Printf("Searching for agent with ID: %v", id)
+	//log.Printf("List of agents: %v", len(env.Agents()))
+	for _, agent := range env.ags {
+		//log.Printf("Checking agent ID: %v", agent.AgentID())
+		if agent.AgentID() == id {
+			//log.Printf("Found agent with ID: %v", id)
+			return agent
+		}
+	}
+	log.Printf("Agent with ID: %v not found", id)
+	return nil
 }

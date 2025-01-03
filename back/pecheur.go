@@ -1,7 +1,6 @@
 package back
 
 import (
-	"fmt"
 	"log"
 	"math"
 	"math/rand"
@@ -27,7 +26,7 @@ var SetPecheurs []Pecheur
 
 func NewPecheur(id string, env *Environment, r float64, c float64, cap int, pat int) *Pecheur {
 	if cap > 10 || cap < 0 || pat > 10 || pat < 0 {
-		fmt.Errorf("capacité pecheur non valide")
+		log.Print("capacité pecheur non valide")
 		return &Pecheur{}
 	} else {
 		newP := Pecheur{
