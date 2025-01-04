@@ -81,7 +81,7 @@ func NewSardine(id string, env *Environment, x float64, y float64) *Sardine {
 	NewS := Sardine{
 		id:                   AgentID(id),
 		decision:             Move,
-		coord:                Coord{X: float64(rand.Intn(int(x))), Y: float64(rand.Intn(int(y)))},
+		coord:                Coord{X: x, Y: y},
 		target:               Coord{},
 		percept:              []Coord{},
 		hunger:               1,
@@ -228,7 +228,7 @@ func (ag *Sardine) Act(env *Environment) {
 	case Flee:
 		if ag.energy > 0 {
 			ag.energy--
-			ag.sprint = true // les sardines qui fuient et qui ont de ont 1.5x plus d'actions
+			ag.sprint = true
 		} else {
 			ag.sprint = false
 		}
@@ -396,8 +396,6 @@ func (ag *Barracuda) Deliberate() {
 }
 
 func (ag *Barracuda) Act(env *Environment) {
-	ag.env.RLock()
-	defer ag.env.RUnlock()
 	switch ag.decision {
 	case Noop:
 		return
@@ -432,13 +430,6 @@ func (ag *Barracuda) updateOrientation() {
 	dy := ag.coord.Y - ag.lastCoord.Y
 	dx := ag.coord.X - ag.lastCoord.X
 	ag.orientation = math.Atan2(dy, dx)
-}
-
-// EuclideanDistance distances between two sets of coordinates
-func EuclideanDistance(x1, y1, x2, y2 float64) float64 {
-	dx := x2 - x1
-	dy := y2 - y1
-	return math.Sqrt(dx*dx + dy*dy)
 }
 
 func (ag *Barracuda) calculateSteeringForce(target Coord) Coord {
@@ -501,4 +492,11 @@ func (ag *Barracuda) stayInBorders() {
 		ag.coord.Y = ag.env.y
 		ag.moveCount = 0
 	}
+}
+
+// EuclideanDistance distances between two sets of coordinates
+func EuclideanDistance(x1, y1, x2, y2 float64) float64 {
+	dx := x2 - x1
+	dy := y2 - y1
+	return math.Sqrt(dx*dx + dy*dy)
 }

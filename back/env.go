@@ -1,7 +1,6 @@
 package back
 
 import (
-	"fmt"
 	"image/color"
 	"sync"
 )
@@ -54,11 +53,6 @@ func (env *Environment) kill(predator Barracuda, prey Sardine) error {
 		Coord: Coord{X: prey.coord.X, Y: prey.coord.Y},
 		Color: color.RGBA{R: 2, G: 244, B: 65, A: 125},
 	})
-
-	if dist < 2 {
-		fmt.Printf("Si on est nombreux c'est sus")
-		fmt.Printf("%v", predator.target)
-	}
 
 	if predator.target == nil {
 		predator.prey = false

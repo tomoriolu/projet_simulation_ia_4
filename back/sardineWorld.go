@@ -130,7 +130,7 @@ func (ag *Sardine) update(env *Environment) {
 // mettre à jour génération=0 quand il y'a reproduction afin d'afficher le petit (sardine)
 func (ag *Sardine) Reproduce(x, y float64) *Sardine {
 	now := time.Now()
-	reproductionCooldown := 25 * time.Second // Cooldown de reproduction
+	reproductionCooldown := 50 * time.Second // Cooldown de reproduction
 
 	for _, agent := range ag.env.ags {
 		if otherSardine, ok := agent.(*Sardine); ok && otherSardine != ag {
@@ -139,33 +139,30 @@ func (ag *Sardine) Reproduce(x, y float64) *Sardine {
 				now.Sub(otherSardine.lastReproductionTime) > reproductionCooldown {
 
 				// Créer une nouvelle sardine
-				newSardineID := fmt.Sprintf("Sardine #%d", rand.Intn(1000))
-				newSardine := NewSardine(newSardineID, ag.env, x, y)
+				newSardineID := fmt.Sprintf("Sardine #%d", rand.Intn(50000))
 
-				// Positionner le bébé au centre des parents
-				newSardine.coord.X = (ag.coord.X + otherSardine.coord.X) / 2
-				newSardine.coord.Y = (ag.coord.Y + otherSardine.coord.Y) / 2
+				newSardineX := (ag.coord.X + otherSardine.coord.X) / 2
+				newSardineY := (ag.coord.Y + otherSardine.coord.Y) / 2
+
+				newSardine := NewSardine(newSardineID, ag.env, newSardineX, newSardineY)
 
 				// Héritage des capacités du parent
-				newSardine.vision = ag.vision     // Hériter de la vision du parent
-				newSardine.energy = ag.energy / 2 // Energie initiale pour le bébé (ou un autre ratio)
+				newSardine.vision = (ag.vision + otherSardine.vision) / 2
+				newSardine.energy = (ag.energy + otherSardine.energy) / 2
 				newSardine.speed = Vector{
-					X: ag.speed.X * 0.8, // Vitesse réduite pour le bébé
-					Y: ag.speed.Y * 0.8,
+					X: (ag.speed.X + otherSardine.speed.X) / 2,
+					Y: (ag.speed.Y + otherSardine.speed.Y) / 2,
 				}
-				newSardine.orientation = rand.Float64() * 2 * math.Pi // Orientation aléatoire
+				newSardine.orientation = (ag.orientation + otherSardine.orientation) / 2
 
 				// Ajouter la nouvelle sardine à l'environnement
-				ag.env.AddAgent(newSardine)
+				ag.env.AddAgent(ag)
 
-				// Démarrer la boucle de vie du bébé
 				newSardine.Start()
 
-				// Mettre à jour les temps de reproduction
 				ag.lastReproductionTime = now
 				otherSardine.lastReproductionTime = now
 
-				// Retourner la nouvelle sardine
 				return newSardine
 			}
 		}

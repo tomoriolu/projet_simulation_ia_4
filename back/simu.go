@@ -3,6 +3,7 @@ package back
 import (
 	"fmt"
 	"log"
+	"math/rand"
 	"time"
 )
 
@@ -21,7 +22,7 @@ func NewSimulation(agentCount []int, x float64, y float64, maxDuration time.Dura
 
 	for i := 0; i < agentCount[0]; i++ {
 		id := fmt.Sprintf("Sardine #%d", i)
-		ag := NewSardine(id, &simu.env, x, y)
+		ag := NewSardine(id, &simu.env, float64(rand.Intn(int(x))), float64(rand.Intn(int(y))))
 		simu.env.AddAgent(ag)
 		simu.agents = append(simu.agents, ag)
 	}
