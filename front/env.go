@@ -19,31 +19,31 @@ type Game struct {
 	BarracudaImage  *ebiten.Image
 	PecheurImage    *ebiten.Image
 	Simu            *back.Simu
-	Rows, Cols      float64
+	x, y            float64
 }
 
-func NewGame(simu *back.Simu, rows, cols float64) *Game {
+func NewGame(simu *back.Simu, x, y float64) *Game {
 	g := &Game{
 		Simu: simu,
-		Rows: rows,
-		Cols: cols,
+		x:    y, // pour corriger l'utilisation étrange d'ebiten des coordonnées, à ne pas modifier
+		y:    x,
 	}
 
 	var err error
-	g.BackgroundImage, _, err = ebitenutil.NewImageFromFile("background_test.PNG")
+	g.BackgroundImage, _, err = ebitenutil.NewImageFromFile("temp/background_test.PNG")
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	g.SardineImage, _, err = ebitenutil.NewImageFromFile("sardine_species1.png")
+	g.SardineImage, _, err = ebitenutil.NewImageFromFile("temp/sardine_species1.png")
 	if err != nil {
 		log.Fatal(err)
 	}
-	g.BarracudaImage, _, err = ebitenutil.NewImageFromFile("barracuda_species2.png")
+	g.BarracudaImage, _, err = ebitenutil.NewImageFromFile("temp/barracuda_species2.png")
 	if err != nil {
 		log.Fatal(err)
 	}
-	g.PecheurImage, _, err = ebitenutil.NewImageFromFile("canneApeche.png")
+	g.PecheurImage, _, err = ebitenutil.NewImageFromFile("temp/canneApeche.png")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -59,8 +59,8 @@ func (g *Game) Update() error {
 func (g *Game) Draw(screen *ebiten.Image) {
 	screen.DrawImage(g.BackgroundImage, nil)
 
-	cellSizeX := float64(screenWidth) / float64(g.Cols)
-	cellSizeY := float64(screenHeight) / float64(g.Rows)
+	cellSizeX := float64(screenWidth) / float64(g.y)
+	cellSizeY := float64(screenHeight) / float64(g.x)
 
 	scaleFactor := 0.2
 
@@ -69,8 +69,8 @@ func (g *Game) Draw(screen *ebiten.Image) {
 
 		//positions de l'agent
 		coord := agent.Coord()
-		x := float64(coord.Y) * cellSizeX //  position horizontal
-		y := float64(coord.X) * cellSizeY //  position vertical
+		x := float64(coord.X) * cellSizeX //  position horizontal
+		y := float64(coord.Y) * cellSizeY //  position vertical
 
 		//sprite associé à chaque agent
 		var img *ebiten.Image
@@ -82,11 +82,20 @@ func (g *Game) Draw(screen *ebiten.Image) {
 			//pour voir les zones de Boid des sardines
 			/*			if sardine, ok := agent.(*back.Sardine); ok {
 						boidCircleSize := sardine.BoidVision()
-						radius := boidCircleSize // Just an example
+						radius := boidCircleSize
 						ebitenutil.DrawCircle(screen, x, y, radius, image.Opaque)
 					}*/
+			/*back.DebugPointsList = append(back.DebugPointsList, back.DebugPoints{
+				Coord: back.Coord{X: coord.X, Y: coord.Y},
+				Color: color.RGBA{R: 252, G: 3, B: 65, A: 125},
+			})*/
 		case 2:
 			img = g.BarracudaImage
+			/*			back.DebugPointsList = append(back.DebugPointsList, back.DebugPoints{
+						Coord: back.Coord{X: coord.X, Y: coord.Y},
+						Color: color.RGBA{R: 252, G: 3, B: 65, A: 125},
+					})*/
+			//TODO Augustin, tu peux utiliser ce block pour ajouter des points dans la liste de ce qui va être affichée
 
 		case 3:
 			img = g.PecheurImage
@@ -107,9 +116,22 @@ func (g *Game) Draw(screen *ebiten.Image) {
 		op.GeoM.Translate(x, y)
 
 		screen.DrawImage(img, op)
+
+		DrawDebugPoints(screen, back.DebugPointsList, cellSizeX, cellSizeY)
 	}
 }
 
 func (g *Game) Layout(outsideWidth, outsideHeight int) (int, int) {
 	return screenWidth, screenHeight
+}
+
+func DrawDebugPoints(screen *ebiten.Image, points []back.DebugPoints, cellSizeX float64, cellSizeY float64) {
+	for _, point := range points {
+		ebitenutil.DrawCircle(
+			screen,
+			point.Coord.X*cellSizeX, point.Coord.Y*cellSizeY,
+			4,
+			point.Color,
+		)
+	}
 }

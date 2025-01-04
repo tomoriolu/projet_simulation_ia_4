@@ -1,6 +1,7 @@
 package back
 
 import (
+	"fmt"
 	"sync"
 )
 
@@ -13,16 +14,16 @@ type Environment struct {
 	sync.RWMutex
 	ags        []Agent
 	agentCount int
-	width      float64
-	height     float64
+	x          float64
+	y          float64
 }
 
-func NewEnvironment(ags []Agent, width, height float64) *Environment {
+func NewEnvironment(ags []Agent, x, y float64) *Environment {
 	return &Environment{
 		ags:        ags,
 		agentCount: len(ags),
-		width:      width,
-		height:     height,
+		x:          x,
+		y:          y,
 	}
 }
 
@@ -31,32 +32,31 @@ func (env *Environment) AddAgent(agt Agent) {
 	env.agentCount++
 }
 
-func (env *Environment) Do(action Action, predator Agent, targetCoord Coord) error {
-	//fmt.Printf("%f", targetCoord)
+func (env *Environment) kill(predator Barracuda, prey Sardine) error {
+	//fmt.Printf("%f", prey)
 	//predator agent a utiliser après pour gérer sa faim TODO Augustin
 	env.Lock()
 	defer env.Unlock()
 
-	if action == Predate {
-		const killRadius = 20.0
-		for _, agt := range env.ags {
-			if agt.Species() == 1 { // sardine
-				dist := EuclideanDistance(
-					agt.Coord().X, agt.Coord().Y,
-					targetCoord.X, targetCoord.Y,
-				)
-				if dist < killRadius {
-					env.RemoveAgent(agt)
-					break // une sardine mangée par pas, il faudrait même peut-être mettre un temps d'attente
-				}
-			}
-		}
-	}
+	const killRadius = 4.0
+	dist := EuclideanDistance(
+		predator.Coord().X, predator.Coord().Y,
+		prey.coord.X, prey.coord.Y,
+	)
 
+	fmt.Printf("hmm %f \n", dist) //TODO Augustin, à comparer avec l'autre distance on voit une incohérence
+	if dist < killRadius {
+		if &prey != nil {
+			env.RemoveAgent(&prey)
+			predator.target = nil
+			predator.predationCount = 0
+		}
+		predator.target = nil
+	}
 	return nil
 }
 
-// getter des agents de l'environnement
+// Agents getter des agents de l'environment
 func (env *Environment) Agents() []Agent {
 	env.RLock()
 	defer func() {
@@ -67,8 +67,8 @@ func (env *Environment) Agents() []Agent {
 
 func (env *Environment) Bounds() Coord {
 	return Coord{
-		X: env.width,
-		Y: env.height,
+		X: env.x,
+		Y: env.y,
 	}
 }
 
@@ -76,7 +76,7 @@ func (env *Environment) RemoveAgent(agt Agent) {
 
 	agt.Stop()
 
-	newAgents := []Agent{}
+	var newAgents []Agent
 	for _, agent := range env.ags {
 		if agent.AgentID() != agt.AgentID() {
 			newAgents = append(newAgents, agent)

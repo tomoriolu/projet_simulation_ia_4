@@ -25,7 +25,7 @@ type Pecheur struct {
 
 var SetPecheurs []Pecheur
 
-func NewPecheur(id string, env *Environment, r float64, c float64, cap int, pat int) *Pecheur {
+func NewPecheur(id string, env *Environment, x float64, y float64, cap int, pat int) *Pecheur {
 	if cap > 10 || cap < 0 || pat > 10 || pat < 0 {
 		fmt.Errorf("capacité pecheur non valide")
 		return &Pecheur{}
@@ -33,7 +33,7 @@ func NewPecheur(id string, env *Environment, r float64, c float64, cap int, pat 
 		newP := Pecheur{
 			AgentID(id),
 			Noop,
-			Coord{X: float64(rand.Intn(int(r))), Y: float64(rand.Intn(int(c)))},
+			Coord{X: float64(rand.Intn(int(x))), Y: float64(rand.Intn(int(y)))},
 			Coord{},
 			[]Coord{},
 			cap,

@@ -10,12 +10,12 @@ import (
 )
 
 func main() {
-	rows, cols := 200., 200.
+	x, y := 300., 200.
 	maxDuration := 1600 * time.Second
-	simu := back.NewSimulation([]int{20, 3, 1}, rows, cols, maxDuration)
+	simu := back.NewSimulation([]int{25, 2, 0}, x, y, maxDuration)
 	simu.Start()
-	//simu.Print()
-	g := front.NewGame(simu, rows, cols)
+
+	g := front.NewGame(simu, x, y)
 	ebiten.SetWindowSize(1200, 800)
 	ebiten.SetWindowTitle("Gocéan")
 	if err := ebiten.RunGame(g); err != nil {
