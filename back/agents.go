@@ -362,6 +362,8 @@ func (ag *Barracuda) Percept(env *Environment) {
 }
 
 func (ag *Barracuda) Deliberate() {
+	ag.env.RLock()
+	defer ag.env.RUnlock()
 	log.Printf("predator ? : %v", ag.prey)
 	if ag.prey {
 		ag.decision = Predate
@@ -394,6 +396,8 @@ func (ag *Barracuda) Deliberate() {
 }
 
 func (ag *Barracuda) Act(env *Environment) {
+	ag.env.RLock()
+	defer ag.env.RUnlock()
 	switch ag.decision {
 	case Noop:
 		return
