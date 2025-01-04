@@ -141,9 +141,9 @@ func (ag *Sardine) Start() {
 				ag.Deliberate()
 				ag.Act(env)
 
-				baseCooldown := 50.0
+				baseCooldown := 65.0
 				if ag.sprint {
-					baseCooldown /= 1.1
+					baseCooldown /= 1.3
 				}
 				time.Sleep(time.Duration(baseCooldown) * time.Millisecond)
 			}
