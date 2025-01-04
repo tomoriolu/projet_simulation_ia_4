@@ -87,7 +87,7 @@ func NewSardine(id string, env *Environment, x float64, y float64) *Sardine {
 		hunger:               1,
 		energy:               50,
 		boidvision:           70,
-		vision:               40,
+		vision:               18,
 		env:                  env,
 		species:              1,
 		orientation:          0,
@@ -290,7 +290,7 @@ func NewBarracuda(id string, env *Environment, x, y float64) *Barracuda {
 		speed:          2,
 		hunger:         1,
 		energy:         2,
-		vision:         500,
+		vision:         50,
 		env:            env,
 		species:        2,
 		orientation:    0.0,
@@ -329,8 +329,7 @@ func (ag *Barracuda) Percept(env *Environment) {
 			}
 			if other.Species() == 1 { // sardine
 				dist := EuclideanDistance(ag.coord.X, ag.coord.Y, other.Coord().X, other.Coord().Y)
-				const chasingDistance = 40 // a revoir avec un constante mais il ne faut pas que voir => manger
-				if dist <= chasingDistance {
+				if dist <= ag.vision {
 					ag.prey = true
 					if ag.predationCount <= 0 {
 						ag.predationCount = 200
@@ -365,12 +364,14 @@ func (ag *Barracuda) Percept(env *Environment) {
 func (ag *Barracuda) Deliberate() {
 	ag.env.RLock()
 	defer ag.env.RUnlock()
-	log.Printf("predator ? : %v", ag.prey)
+	fmt.Printf("%v", ag.predationCount)
+
+	log.Printf("Prédator count: %v", ag.predationCount)
+	log.Printf("Move count: %v", ag.moveCount)
+
 	if ag.prey {
 		ag.decision = Predate
 		ag.predationCount = ag.predationCount - 1
-	} else if rand.Float64() < 0.1 {
-		ag.decision = Noop
 	} else {
 		if ag.moveCount <= 0 {
 			// Générer une nouvelle direction fixe
@@ -393,7 +394,6 @@ func (ag *Barracuda) Deliberate() {
 		ag.decision = Move
 		ag.moveCount -= 1
 	}
-	log.Printf("decision : %v", ag.decision)
 }
 
 func (ag *Barracuda) Act(env *Environment) {
@@ -450,7 +450,6 @@ func (ag *Barracuda) calculateSteeringForce(target Coord) Coord {
 	}
 
 	distance := EuclideanDistance(ag.coord.X, ag.coord.Y, target.X, target.Y)
-	fmt.Printf("distance restante: %f \n ", distance) // TODO augustin pour comprendre le bug des barracudas
 
 	magnitude := math.Min(float64(ag.speed), distance) // Limiter à la speed max
 	if distance > 0 {
