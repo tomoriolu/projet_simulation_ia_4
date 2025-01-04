@@ -35,8 +35,8 @@ func (env *Environment) AddAgent(agt Agent) {
 func (env *Environment) kill(predator Barracuda, prey Sardine) error {
 	//fmt.Printf("%f", prey)
 	//predator agent a utiliser après pour gérer sa faim TODO Augustin
-	env.Lock()
-	defer env.Unlock()
+	// env.Lock()
+	// defer env.Unlock()
 
 	const killRadius = 4.0
 	dist := EuclideanDistance(
