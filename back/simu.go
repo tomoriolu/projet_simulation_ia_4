@@ -16,7 +16,7 @@ type Simu struct {
 
 func NewSimulation(agentCount []int, x float64, y float64, maxDuration time.Duration) (simu *Simu) {
 	simu = &Simu{}
-	simu.agents = make([]Agent, 0, agentCount[0]+agentCount[1])
+	simu.agents = make([]Agent, 0, agentCount[0]+agentCount[1]+agentCount[2])
 	simu.env = *NewEnvironment([]Agent{}, x, y)
 
 	for i := 0; i < agentCount[0]; i++ {
