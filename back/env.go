@@ -39,7 +39,7 @@ func (env *Environment) kill(predator Barracuda, prey Sardine) error {
 	env.Lock()
 	defer env.Unlock()
 
-	const killRadius = 20.0
+	const killRadius = 4.0
 	dist := EuclideanDistance(
 		predator.Coord().X, predator.Coord().Y,
 		prey.coord.X, prey.coord.Y,
@@ -56,9 +56,9 @@ func (env *Environment) kill(predator Barracuda, prey Sardine) error {
 	})
 	fmt.Printf("hmm %f \n", dist) //TODO Augustin, à comparer avec l'autre distance on voit une incohérence
 	if dist < killRadius {
-		//env.RemoveAgent(agt)
+		env.RemoveAgent(&prey)
+		predator.target = nil
 	}
-
 	return nil
 }
 

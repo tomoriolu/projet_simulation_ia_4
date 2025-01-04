@@ -325,7 +325,9 @@ func (ag *Barracuda) Percept(env *Environment) {
 			if dist <= chasingDistance {
 				ag.prey = true
 
-				if ag.target.Coord() == (Coord{0, 0}) ||
+				if ag.target == nil {
+					ag.target = other.(*Sardine)
+				} else if ag.target.Coord() == (Coord{0, 0}) ||
 					dist < EuclideanDistance(ag.coord.X, ag.coord.Y, ag.target.coord.X, ag.target.coord.Y) {
 					sardine, _ := other.(*Sardine)
 					ag.target = sardine
