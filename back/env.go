@@ -2,6 +2,7 @@ package back
 
 import (
 	"fmt"
+	"image/color"
 	"sync"
 )
 
@@ -14,16 +15,16 @@ type Environment struct {
 	sync.RWMutex
 	ags        []Agent
 	agentCount int
-	width      float64
-	height     float64
+	x          float64
+	y          float64
 }
 
-func NewEnvironment(ags []Agent, width, height float64) *Environment {
+func NewEnvironment(ags []Agent, x, y float64) *Environment {
 	return &Environment{
 		ags:        ags,
 		agentCount: len(ags),
-		width:      width,
-		height:     height,
+		x:          x,
+		y:          y,
 	}
 }
 
@@ -32,27 +33,30 @@ func (env *Environment) AddAgent(agt Agent) {
 	env.agentCount++
 }
 
-func (env *Environment) Do(action Action, predator Agent, targetCoord Coord) error {
-	//fmt.Printf("%f", targetCoord)
+func (env *Environment) kill(predator Barracuda, prey Sardine) error {
+	//fmt.Printf("%f", prey)
 	//predator agent a utiliser après pour gérer sa faim TODO Augustin
 	env.Lock()
 	defer env.Unlock()
 
-	if action == Predate {
-		const killRadius = 20.0
-		for _, agt := range env.ags {
-			if agt.Species() == 1 { // sardine
-				dist := EuclideanDistance(
-					agt.Coord().X, agt.Coord().Y,
-					targetCoord.X, targetCoord.Y,
-				)
-				fmt.Printf("%f \n", dist) //TODO Augustin, à comparer avec l'autre distance on voit une incohérence
-				if dist < killRadius {
-					env.RemoveAgent(agt)
-					break // une sardine mangée par pas, il faudrait même peut-être mettre un temps d'attente
-				}
-			}
-		}
+	const killRadius = 20.0
+	dist := EuclideanDistance(
+		predator.Coord().X, predator.Coord().Y,
+		prey.coord.X, prey.coord.Y,
+	)
+
+	DebugPointsList = append(DebugPointsList, DebugPoints{
+		Coord: Coord{X: predator.Coord().X, Y: predator.Coord().Y},
+		Color: color.RGBA{R: 25, G: 254, B: 65, A: 125},
+	})
+
+	DebugPointsList = append(DebugPointsList, DebugPoints{
+		Coord: Coord{X: prey.coord.X, Y: prey.coord.Y},
+		Color: color.RGBA{R: 252, G: 3, B: 128, A: 125},
+	})
+	fmt.Printf("hmm %f \n", dist) //TODO Augustin, à comparer avec l'autre distance on voit une incohérence
+	if dist < killRadius {
+		//env.RemoveAgent(agt)
 	}
 
 	return nil
@@ -69,8 +73,8 @@ func (env *Environment) Agents() []Agent {
 
 func (env *Environment) Bounds() Coord {
 	return Coord{
-		X: env.width,
-		Y: env.height,
+		X: env.x,
+		Y: env.y,
 	}
 }
 

@@ -14,30 +14,30 @@ type Simu struct {
 	done        bool
 }
 
-func NewSimulation(agentCount []int, r float64, c float64, maxDuration time.Duration) (simu *Simu) {
+func NewSimulation(agentCount []int, x float64, y float64, maxDuration time.Duration) (simu *Simu) {
 	simu = &Simu{}
 	simu.agents = make([]Agent, 0, agentCount[0]+agentCount[1])
-	simu.env = *NewEnvironment([]Agent{}, r, c)
+	simu.env = *NewEnvironment([]Agent{}, x, y)
 
 	for i := 0; i < agentCount[0]; i++ {
 		id := fmt.Sprintf("Sardine #%d", i)
-		ag := NewSardine(id, &simu.env, r, c)
-		//ag.SetSexe() // Assigner un sexe
+		ag := NewSardine(id, &simu.env, x, y)
 		simu.env.AddAgent(ag)
 		simu.agents = append(simu.agents, ag)
 	}
 
 	for i := 0; i < agentCount[1]; i++ {
 		id := fmt.Sprintf("Barracuda #%d", i)
-		ag := NewBarracuda(id, &simu.env, r, c)
+		ag := NewBarracuda(id, &simu.env, x, y)
 		simu.env.AddAgent(ag)
 		simu.agents = append(simu.agents, ag)
 	}
+
 	for i := 0; i < agentCount[2]; i++ {
 		id := fmt.Sprintf("Pecheur #%d", i)
 		cap := 9
 		pat := 9
-		ag := NewPecheur(id, &simu.env, r, c, cap, pat)
+		ag := NewPecheur(id, &simu.env, x, y, cap, pat)
 		simu.env.AddAgent(ag)
 		simu.agents = append(simu.agents, ag)
 	}

@@ -77,11 +77,11 @@ type Sardine struct {
 // set de sardines
 var SetSardines []Sardine
 
-func NewSardine(id string, env *Environment, r float64, c float64) *Sardine {
+func NewSardine(id string, env *Environment, x float64, y float64) *Sardine {
 	NewS := Sardine{
 		id:                   AgentID(id),
 		decision:             Move,
-		coord:                Coord{X: float64(rand.Intn(int(r))), Y: float64(rand.Intn(int(c)))},
+		coord:                Coord{X: float64(rand.Intn(int(x))), Y: float64(rand.Intn(int(y)))},
 		target:               Coord{},
 		percept:              []Coord{},
 		hunger:               1,
@@ -184,7 +184,7 @@ func (ag *Sardine) Percept(env *Environment) {
 			newX := ag.coord.X + float64(dx)
 			newY := ag.coord.Y + float64(dy)
 
-			if newX >= 0 && newX < env.width && newY >= 0 && newY < env.height {
+			if newX >= 0 && newX < env.x && newY >= 0 && newY < env.y {
 				ag.percept = append(ag.percept, Coord{X: newX, Y: newY})
 			}
 		}
@@ -214,8 +214,8 @@ func (ag *Sardine) Act(env *Environment) {
 
 		ag.update(env)
 
-		dy := ag.target.X - ag.coord.X
-		dx := ag.target.Y - ag.coord.Y
+		dy := ag.target.Y - ag.coord.Y
+		dx := ag.target.X - ag.coord.X
 		ag.orientation = math.Atan2(dy, dx)
 
 		ag.coord = ag.target
@@ -242,8 +242,8 @@ func (ag *Sardine) Act(env *Environment) {
 					bestMove = possible
 				}
 			}
-			dx := bestMove.Y - ag.coord.Y
-			dy := bestMove.X - ag.coord.X
+			dx := bestMove.X - ag.coord.X
+			dy := bestMove.Y - ag.coord.Y
 			ag.orientation = math.Atan2(dy, dx)
 
 			ag.lastCoord = ag.coord
@@ -259,7 +259,7 @@ type Barracuda struct {
 	id          AgentID
 	decision    Action
 	coord       Coord
-	target      Coord
+	target      *Sardine
 	percept     []Coord
 	speed       int
 	hunger      int
@@ -270,15 +270,14 @@ type Barracuda struct {
 	orientation float64
 	lastCoord   Coord
 	prey        bool
-	preyTarget  Coord
 }
 
-func NewBarracuda(id string, env *Environment, width, height float64) *Barracuda {
+func NewBarracuda(id string, env *Environment, x, y float64) *Barracuda {
 	return &Barracuda{
 		id:          AgentID(id),
 		decision:    Noop,
-		coord:       Coord{X: float64(rand.Intn(int(width))), Y: float64(rand.Intn(int(height)))},
-		target:      Coord{},
+		coord:       Coord{X: float64(rand.Intn(int(x))), Y: float64(rand.Intn(int(y)))},
+		target:      nil,
 		percept:     []Coord{},
 		speed:       2,
 		hunger:      1,
@@ -289,7 +288,6 @@ func NewBarracuda(id string, env *Environment, width, height float64) *Barracuda
 		orientation: 0.0,
 		lastCoord:   Coord{0, 0},
 		prey:        false,
-		preyTarget:  Coord{0, 0},
 	}
 }
 
@@ -315,7 +313,6 @@ func (ag *Barracuda) Start() {
 func (ag *Barracuda) Percept(env *Environment) {
 	ag.decision = Noop
 	ag.prey = false
-	ag.preyTarget = Coord{0, 0}
 	ag.percept = nil
 
 	for _, other := range env.Agents() {
@@ -326,11 +323,12 @@ func (ag *Barracuda) Percept(env *Environment) {
 			dist := EuclideanDistance(ag.coord.X, ag.coord.Y, other.Coord().X, other.Coord().Y)
 			const chasingDistance = 40 // a revoir avec un constante mais il ne faut pas que voir => manger
 			if dist <= chasingDistance {
-
 				ag.prey = true
-				if ag.preyTarget == (Coord{0, 0}) ||
-					dist < EuclideanDistance(ag.coord.X, ag.coord.Y, ag.preyTarget.X, ag.preyTarget.Y) {
-					ag.preyTarget = other.Coord()
+
+				if ag.target.Coord() == (Coord{0, 0}) ||
+					dist < EuclideanDistance(ag.coord.X, ag.coord.Y, ag.target.coord.X, ag.target.coord.Y) {
+					sardine, _ := other.(*Sardine)
+					ag.target = sardine
 				}
 			}
 		}
@@ -344,7 +342,7 @@ func (ag *Barracuda) Percept(env *Environment) {
 			newX := ag.coord.X + float64(dx)
 			newY := ag.coord.Y + float64(dy)
 
-			if newX >= 0 && newX < env.width && newY >= 0 && newY < env.height {
+			if newX >= 0 && newX < env.x && newY >= 0 && newY < env.y {
 				ag.percept = append(ag.percept, Coord{X: newX, Y: newY})
 			}
 		}
@@ -370,40 +368,24 @@ func (ag *Barracuda) Act(env *Environment) {
 
 	case Move:
 		if len(ag.percept) > 0 {
-			// index := rand.Intn(len(ag.percept))
-			// ag.target = ag.percept[index]
-			// ag.updateOrientation(ag.target)
-			// ag.lastCoord = ag.coord
-			// ag.coord = ag.target
 			index := rand.Intn(len(ag.percept))
-			ag.target = ag.percept[index]
-			steering := ag.calculateSteeringForce(ag.target)
+			steering := ag.calculateSteeringForce(ag.percept[index])
 			ag.updatePosition(steering)
 		}
 
 	case Predate:
-		// ag.target = ag.preyTarget
-		// ag.updateOrientation(ag.target)
-		// ag.lastCoord = ag.coord
-		// ag.coord = ag.target
-
-		// ag.target = ag.preyTarget
-		// ag.updateOrientation(ag.target)
-
-		// ag.coord = ag.target
-
-		steering := ag.calculateSteeringForce(ag.preyTarget)
+		steering := ag.calculateSteeringForce(ag.target.coord)
 		ag.updatePosition(steering)
 		//l'erreur de panic devrait sûrement être gérée ici
-		env.Do(Predate, ag, ag.target) // e.g., remove sardine if in kill radius
-		ag.prey = false                // Arrête l'état de prédation
+		env.kill(*ag, *ag.target) // e.g., remove sardine if in kill radius
+		ag.prey = false           // Arrête l'état de prédation
 		ag.decision = Move
 	}
 }
 
 func (ag *Barracuda) updateOrientation(t Coord) {
-	dy := t.X - ag.coord.X
-	dx := t.Y - ag.coord.Y
+	dy := t.Y - ag.coord.Y
+	dx := t.X - ag.coord.X
 	ag.orientation = math.Atan2(dy, dx)
 }
 
@@ -416,7 +398,6 @@ func EuclideanDistance(x1, y1, x2, y2 float64) float64 {
 
 func (ag *Barracuda) calculateSteeringForce(target Coord) Coord {
 
-	fmt.Println("Before: %v", ag.coord)
 	desired := Coord{
 		X: target.X - ag.coord.X,
 		Y: target.Y - ag.coord.Y,
@@ -449,7 +430,6 @@ func (ag *Barracuda) calculateSteeringForce(target Coord) Coord {
 		steering.Y = (steering.Y / mag) * maxSteeringForce
 	}
 
-	fmt.Println("After: %v", ag.coord)
 	return steering
 }
 
@@ -463,11 +443,11 @@ func (ag *Barracuda) updatePosition(steering Coord) {
 	if ag.coord.Y < 0 {
 		ag.coord.Y = 0
 	}
-	if ag.coord.X > ag.env.width {
-		ag.coord.X = ag.env.width
+	if ag.coord.X > ag.env.x {
+		ag.coord.X = ag.env.x
 	}
-	if ag.coord.Y > ag.env.height {
-		ag.coord.Y = ag.env.height
+	if ag.coord.Y > ag.env.y {
+		ag.coord.Y = ag.env.y
 	}
 	ag.updateOrientation(Coord{
 		X: ag.coord.X + steering.X,

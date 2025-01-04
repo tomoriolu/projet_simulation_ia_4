@@ -19,8 +19,18 @@ const (
 func (ag *Sardine) WrapEdges() {
 	//wrap the entity's position around the screen edges
 	if ag.Coord().X <= 0 || ag.Coord().Y <= 0 || ag.Coord().X >= screenWidth || ag.coord.Y >= screenHeight {
-		ag.coord.X = float64(rand.Intn(screenHeight))
-		ag.coord.Y = float64(rand.Intn(screenWidth))
+		if ag.coord.X < 0 {
+			ag.coord.X = 0
+		}
+		if ag.coord.Y < 0 {
+			ag.coord.Y = 0
+		}
+		if ag.coord.X > ag.env.x {
+			ag.coord.X = ag.env.x
+		}
+		if ag.coord.Y > ag.env.y {
+			ag.coord.Y = ag.env.y
+		}
 		ag.orientation = rand.Float64()
 	}
 }

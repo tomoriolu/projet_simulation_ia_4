@@ -1,7 +1,6 @@
 package front
 
 import (
-	"image/color"
 	"log"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -70,8 +69,8 @@ func (g *Game) Draw(screen *ebiten.Image) {
 
 		//positions de l'agent
 		coord := agent.Coord()
-		x := float64(coord.Y) * cellSizeX //  position horizontal
-		y := float64(coord.X) * cellSizeY //  position vertical
+		x := float64(coord.X) * cellSizeX //  position horizontal
+		y := float64(coord.Y) * cellSizeY //  position vertical
 
 		// use it to debug, visuals and real coordinates seems different, i'll fix it today
 		/*		back.DebugPointsList = append(back.DebugPointsList, back.DebugPoints{
@@ -95,10 +94,10 @@ func (g *Game) Draw(screen *ebiten.Image) {
 
 		case 2:
 			img = g.BarracudaImage
-			back.DebugPointsList = append(back.DebugPointsList, back.DebugPoints{
-				Coord: back.Coord{X: coord.X, Y: coord.Y},
-				Color: color.RGBA{R: 252, G: 3, B: 65, A: 125},
-			})
+			/*			back.DebugPointsList = append(back.DebugPointsList, back.DebugPoints{
+						Coord: back.Coord{X: coord.X, Y: coord.Y},
+						Color: color.RGBA{R: 252, G: 3, B: 65, A: 125},
+					})*/
 			//TODO Augustin, tu peux utiliser ce block pour ajouter des points dans la liste de ce qui va être affichée
 
 		case 3:
