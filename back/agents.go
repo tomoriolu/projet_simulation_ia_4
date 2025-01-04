@@ -58,7 +58,6 @@ type Sardine struct {
 	coord                Coord
 	target               Coord
 	percept              []Coord
-	hunger               int
 	energy               int
 	boidvision           float64
 	vision               float64
@@ -72,22 +71,22 @@ type Sardine struct {
 	speed                Vector
 	sprint               bool
 	lastReproductionTime time.Time
+	baseSpeed            float64
 }
 
 // SetSardines set de sardines
 var SetSardines []Sardine
 
-func NewSardine(id string, env *Environment, x float64, y float64) *Sardine {
+func NewSardine(id string, env *Environment, x float64, y float64, energy int, vision float64, baseSpeed float64) *Sardine {
 	NewS := Sardine{
 		id:                   AgentID(id),
 		decision:             Move,
 		coord:                Coord{X: x, Y: y},
 		target:               Coord{},
 		percept:              []Coord{},
-		hunger:               1,
-		energy:               50,
+		energy:               energy,
 		boidvision:           70,
-		vision:               18,
+		vision:               vision,
 		env:                  env,
 		species:              1,
 		orientation:          0,
@@ -98,6 +97,7 @@ func NewSardine(id string, env *Environment, x float64, y float64) *Sardine {
 		speed:                Vector{X: rand.Float64()*2 - 1, Y: rand.Float64()*2 - 1},
 		sprint:               false,
 		lastReproductionTime: time.Time{},
+		baseSpeed:            baseSpeed,
 	}
 	SetSardines = append(SetSardines, NewS)
 	return &NewS
@@ -140,12 +140,11 @@ func (ag *Sardine) Start() {
 				ag.Percept(env)
 				ag.Deliberate()
 				ag.Act(env)
-
-				baseCooldown := 65.0
+				speed := ag.baseSpeed
 				if ag.sprint {
-					baseCooldown /= 1.3
+					speed /= 1.3
 				}
-				time.Sleep(time.Duration(baseCooldown) * time.Millisecond)
+				time.Sleep(time.Duration(speed) * time.Millisecond)
 			}
 		}
 	}()

@@ -12,7 +12,16 @@ const (
 	SECURITYD = 200
 )
 
-// fonctions utilitaires
+// écarts de normalizations & min/max
+const (
+	energyMutationFactor    = 0.1  // ±10% mutation
+	visionMutationFactor    = 0.05 // ±5% mutation
+	baseSpeedMutationFactor = 0.05 // ±5% mutation
+
+	minEnergy, maxEnergy       = 50, 150
+	minVision, maxVision       = 35.0, 45.0
+	minBaseSpeed, maxBaseSpeed = 55.0, 80.0
+)
 
 // WrapEdges get distance between two agents
 func (ag *Sardine) WrapEdges() {
@@ -63,14 +72,14 @@ func (ag *Sardine) update(env *Environment) {
 		if &other == ag {
 			continue
 		}
-		//TODO Lucas
-		// Tentative de reproduction
-		rows, cols := 200., 200.
-		newSardine := ag.Reproduce(rows, cols)
+
+		newSardine := ag.Reproduce()
 		if newSardine != nil {
 			log.Printf("Reproduction: %s + %s -> %s", ag.id, other.id, newSardine.id)
+
+			//adding the new sardines to the current env Data
 			env.AddAgent(newSardine)
-			SetSardines = append(SetSardines, *newSardine) // Ajouter la nouvelle sardine à l'ensemble
+			SetSardines = append(SetSardines, *newSardine)
 		}
 
 		if (ag.Distance(other) < ag.BoidVision()) && other.vision != Flee {
@@ -128,9 +137,9 @@ func (ag *Sardine) update(env *Environment) {
 
 // Reproduce gère la reproduction des sardines
 // mettre à jour génération=0 quand il y'a reproduction afin d'afficher le petit (sardine)
-func (ag *Sardine) Reproduce(x, y float64) *Sardine {
+func (ag *Sardine) Reproduce() *Sardine {
 	now := time.Now()
-	reproductionCooldown := 50 * time.Second // Cooldown de reproduction
+	reproductionCooldown := 25 * time.Second // Cooldown de reproduction
 
 	for _, agent := range ag.env.ags {
 		if otherSardine, ok := agent.(*Sardine); ok && otherSardine != ag {
@@ -139,24 +148,29 @@ func (ag *Sardine) Reproduce(x, y float64) *Sardine {
 				now.Sub(otherSardine.lastReproductionTime) > reproductionCooldown {
 
 				// Créer une nouvelle sardine
+				//TODO meilleur ID, garder un compteur global pour tous les agents? à itérer dans les factories?
 				newSardineID := fmt.Sprintf("Sardine #%d", rand.Intn(50000))
 
 				newSardineX := (ag.coord.X + otherSardine.coord.X) / 2
 				newSardineY := (ag.coord.Y + otherSardine.coord.Y) / 2
 
-				newSardine := NewSardine(newSardineID, ag.env, newSardineX, newSardineY)
+				// héritages de capacités
+				energy := (ag.energy + otherSardine.energy) / 2
+				vision := (ag.vision + otherSardine.vision) / 2
+				baseSpeed := (ag.baseSpeed + otherSardine.baseSpeed) / 2
 
-				// Héritage des capacités du parent
-				newSardine.vision = (ag.vision + otherSardine.vision) / 2
-				newSardine.energy = (ag.energy + otherSardine.energy) / 2
+				// calcul des mutations
+				mutatedEnergy := int(applyMutation(float64(energy), energyMutationFactor, float64(minEnergy), float64(maxEnergy)))
+				mutatedVision := applyMutation(vision, visionMutationFactor, minVision, maxVision)
+				mutatedBaseSpeed := applyMutation(baseSpeed, baseSpeedMutationFactor, minBaseSpeed, maxBaseSpeed)
+
+				newSardine := NewSardine(newSardineID, ag.env, newSardineX, newSardineY, mutatedEnergy, mutatedVision, mutatedBaseSpeed)
+
 				newSardine.speed = Vector{
 					X: (ag.speed.X + otherSardine.speed.X) / 2,
 					Y: (ag.speed.Y + otherSardine.speed.Y) / 2,
 				}
 				newSardine.orientation = (ag.orientation + otherSardine.orientation) / 2
-
-				// Ajouter la nouvelle sardine à l'environnement
-				ag.env.AddAgent(ag)
 
 				newSardine.Start()
 
@@ -168,4 +182,20 @@ func (ag *Sardine) Reproduce(x, y float64) *Sardine {
 		}
 	}
 	return nil
+}
+
+// fonctions utilitaires
+
+func applyMutation(value float64, mutationFactor, minValue, maxValue float64) float64 {
+	mutation := value * ((rand.Float64() * 2 * mutationFactor) - mutationFactor) // ±mutationFactor
+	value += mutation
+
+	// pour limiter les valeurs à certains extrêmes
+	if value < minValue {
+		value = minValue
+	} else if value > maxValue {
+		value = maxValue
+	}
+
+	return value
 }
