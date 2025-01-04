@@ -87,7 +87,7 @@ func NewSardine(id string, env *Environment, x float64, y float64) *Sardine {
 		hunger:               1,
 		energy:               50,
 		boidvision:           70,
-		vision:               40,
+		vision:               18,
 		env:                  env,
 		species:              1,
 		orientation:          0,
@@ -371,8 +371,6 @@ func (ag *Barracuda) Deliberate() {
 	if ag.prey {
 		ag.decision = Predate
 		ag.predationCount = ag.predationCount - 1
-	} else if rand.Float64() < 0.1 {
-		ag.decision = Noop
 	} else {
 		if ag.moveCount <= 0 {
 			// Générer une nouvelle direction fixe

@@ -50,6 +50,8 @@ func (ag *Sardine) limitSpeed(maxspeed float64) {
 }
 
 func (ag *Sardine) update(env *Environment) {
+	ag.env.RLock()
+	defer ag.env.RUnlock()
 
 	averageVelocity := Vector{0, 0}
 	averagePosition := Vector{0, 0}
@@ -61,6 +63,7 @@ func (ag *Sardine) update(env *Environment) {
 		if &other == ag {
 			continue
 		}
+		//TODO Lucas
 		// Tentative de reproduction
 		rows, cols := 200., 200.
 		newSardine := ag.Reproduce(rows, cols)
@@ -127,7 +130,7 @@ func (ag *Sardine) update(env *Environment) {
 // mettre à jour génération=0 quand il y'a reproduction afin d'afficher le petit (sardine)
 func (ag *Sardine) Reproduce(x, y float64) *Sardine {
 	now := time.Now()
-	reproductionCooldown := 15 * time.Second // Cooldown de reproduction
+	reproductionCooldown := 25 * time.Second // Cooldown de reproduction
 
 	for _, agent := range ag.env.ags {
 		if otherSardine, ok := agent.(*Sardine); ok && otherSardine != ag {
