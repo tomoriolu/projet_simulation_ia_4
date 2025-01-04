@@ -90,13 +90,14 @@ func (ag *Pecheur) Deliberate() {
 	if r > p {
 		ag.decision = Move
 	} else {
-		r := rand.Float64()
+		ag.decision = Catch
+		/*r := rand.Float64()
 		p := float64(ag.capacite) / float64((1 + ag.capacite))
 		if r <= p {
 			ag.decision = Catch
 		} else {
 			ag.decision = Noop
-		}
+		}*/
 	}
 
 }
@@ -114,6 +115,8 @@ func (ag *Pecheur) Start() {
 	}()
 }
 
+const FishRad = 20
+
 func (ag *Pecheur) Act(env *Environment) {
 	if ag.decision == Noop {
 		//plus d'env à modifier donc do nothing
@@ -130,13 +133,11 @@ func (ag *Pecheur) Act(env *Environment) {
 		}
 	} else if ag.decision == Catch {
 		//sensibilité de l'entourage
-		for i := ag.coord.X - 2; i < ag.coord.X+2; i++ {
-			for j := ag.coord.X - 2; j < ag.coord.X+2; j++ {
-				newc := Coord{i, j}
-				if i < screenHeight && j < screenWidth {
-					env.ReplaceAgentByother(ag.coord, newc, ag.species, 2)
-				}
+		for _, other := range env.ags {
+			if EuclideanDistance(ag.coord.X, ag.coord.Y, other.Coord().X, other.Coord().Y) < FishRad {
+				env.ReplaceAgentByother(ag.coord, other.Coord(), ag.species, 1)
 			}
+
 		}
 
 	}

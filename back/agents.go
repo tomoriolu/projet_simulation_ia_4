@@ -152,6 +152,7 @@ func (ag *Sardine) Start() {
 }
 
 func (ag *Sardine) Stop() {
+	println("sard mangé ou péché")
 	select {
 	case <-ag.done: // canal already closed
 	default: // close the channel, this sardine has been eaten
