@@ -19,14 +19,14 @@ type Game struct {
 	BarracudaImage  *ebiten.Image
 	PecheurImage    *ebiten.Image
 	Simu            *back.Simu
-	Rows, Cols      float64
+	x, y            float64
 }
 
-func NewGame(simu *back.Simu, rows, cols float64) *Game {
+func NewGame(simu *back.Simu, x, y float64) *Game {
 	g := &Game{
 		Simu: simu,
-		Rows: rows,
-		Cols: cols,
+		x:    y, // pour corriger l'utilisation étrange d'ebiten des coordonnées, à ne pas modifier
+		y:    x,
 	}
 
 	var err error
@@ -59,8 +59,8 @@ func (g *Game) Update() error {
 func (g *Game) Draw(screen *ebiten.Image) {
 	screen.DrawImage(g.BackgroundImage, nil)
 
-	cellSizeX := float64(screenWidth) / float64(g.Cols)
-	cellSizeY := float64(screenHeight) / float64(g.Rows)
+	cellSizeX := float64(screenWidth) / float64(g.y)
+	cellSizeY := float64(screenHeight) / float64(g.x)
 
 	scaleFactor := 0.2
 
@@ -72,12 +72,6 @@ func (g *Game) Draw(screen *ebiten.Image) {
 		x := float64(coord.X) * cellSizeX //  position horizontal
 		y := float64(coord.Y) * cellSizeY //  position vertical
 
-		// use it to debug, visuals and real coordinates seems different, i'll fix it today
-		/*		back.DebugPointsList = append(back.DebugPointsList, back.DebugPoints{
-				Coord: back.Coord{X: coord.X, Y: coord.Y},
-				Color: color.RGBA{R: 252, G: 3, B: 65, A: 125},
-			})*/
-
 		//sprite associé à chaque agent
 		var img *ebiten.Image
 		switch agent.Species() {
@@ -88,10 +82,13 @@ func (g *Game) Draw(screen *ebiten.Image) {
 			//pour voir les zones de Boid des sardines
 			/*			if sardine, ok := agent.(*back.Sardine); ok {
 						boidCircleSize := sardine.BoidVision()
-						radius := boidCircleSize // Just an example
+						radius := boidCircleSize
 						ebitenutil.DrawCircle(screen, x, y, radius, image.Opaque)
 					}*/
-
+			/*back.DebugPointsList = append(back.DebugPointsList, back.DebugPoints{
+				Coord: back.Coord{X: coord.X, Y: coord.Y},
+				Color: color.RGBA{R: 252, G: 3, B: 65, A: 125},
+			})*/
 		case 2:
 			img = g.BarracudaImage
 			/*			back.DebugPointsList = append(back.DebugPointsList, back.DebugPoints{

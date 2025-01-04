@@ -2,7 +2,6 @@ package back
 
 import (
 	"fmt"
-	"image/color"
 	"sync"
 )
 
@@ -45,15 +44,6 @@ func (env *Environment) kill(predator Barracuda, prey Sardine) error {
 		prey.coord.X, prey.coord.Y,
 	)
 
-	DebugPointsList = append(DebugPointsList, DebugPoints{
-		Coord: Coord{X: predator.Coord().X, Y: predator.Coord().Y},
-		Color: color.RGBA{R: 25, G: 254, B: 65, A: 125},
-	})
-
-	DebugPointsList = append(DebugPointsList, DebugPoints{
-		Coord: Coord{X: prey.coord.X, Y: prey.coord.Y},
-		Color: color.RGBA{R: 252, G: 3, B: 128, A: 125},
-	})
 	fmt.Printf("hmm %f \n", dist) //TODO Augustin, à comparer avec l'autre distance on voit une incohérence
 	if dist < killRadius {
 		if &prey != nil {
@@ -66,7 +56,7 @@ func (env *Environment) kill(predator Barracuda, prey Sardine) error {
 	return nil
 }
 
-// getter des agents de l'environnement
+// Agents getter des agents de l'environment
 func (env *Environment) Agents() []Agent {
 	env.RLock()
 	defer func() {
@@ -86,7 +76,7 @@ func (env *Environment) RemoveAgent(agt Agent) {
 
 	agt.Stop()
 
-	newAgents := []Agent{}
+	var newAgents []Agent
 	for _, agent := range env.ags {
 		if agent.AgentID() != agt.AgentID() {
 			newAgents = append(newAgents, agent)

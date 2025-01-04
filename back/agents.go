@@ -74,7 +74,7 @@ type Sardine struct {
 	lastReproductionTime time.Time
 }
 
-// set de sardines
+// SetSardines set de sardines
 var SetSardines []Sardine
 
 func NewSardine(id string, env *Environment, x float64, y float64) *Sardine {
@@ -87,10 +87,10 @@ func NewSardine(id string, env *Environment, x float64, y float64) *Sardine {
 		hunger:               1,
 		energy:               50,
 		boidvision:           70,
-		vision:               50,
+		vision:               40,
 		env:                  env,
 		species:              1,
-		orientation:          0.00,
+		orientation:          0,
 		lastCoord:            Coord{0, 0},
 		done:                 make(chan struct{}),
 		predator:             false,
@@ -98,8 +98,6 @@ func NewSardine(id string, env *Environment, x float64, y float64) *Sardine {
 		speed:                Vector{X: rand.Float64()*2 - 1, Y: rand.Float64()*2 - 1},
 		sprint:               false,
 		lastReproductionTime: time.Time{},
-		//sexe:            "",
-		//generation:      1,
 	}
 	SetSardines = append(SetSardines, NewS)
 	return &NewS
@@ -171,7 +169,7 @@ func (ag *Sardine) Percept(env *Environment) {
 			continue
 		}
 		dist := EuclideanDistance(ag.coord.X, ag.coord.Y, other.Coord().X, other.Coord().Y)
-		if dist <= float64(ag.vision) {
+		if dist <= ag.vision {
 			if other.Species() == 2 {
 				ag.predator = true
 				ag.predatorsCoords = append(ag.predatorsCoords, other.Coord())
@@ -216,13 +214,15 @@ func (ag *Sardine) Act(env *Environment) {
 		ag.speed.X += (float64(rand.Intn(3)) - 1) * 0.1
 		ag.speed.Y += (float64(rand.Intn(3)) - 1) * 0.1
 
+		ag.lastCoord = ag.coord
 		ag.update(env)
 
-		dy := ag.target.Y - ag.coord.Y
-		dx := ag.target.X - ag.coord.X
-		ag.orientation = math.Atan2(dy, dx)
-
 		ag.coord = ag.target
+
+		dy := ag.coord.Y - ag.lastCoord.Y
+		dx := ag.coord.X - ag.lastCoord.X
+		ag.orientation = math.Atan2(dy, dx)
+		ag.orientation += (float64(rand.Intn(2)) - 2) * 0.01 // TENTATIVE
 		ag.WrapEdges()
 
 	case Flee:
@@ -399,32 +399,24 @@ func (ag *Barracuda) Act(env *Environment) {
 		return
 
 	case Move:
+
+		ag.lastCoord = Coord{X: ag.coord.X, Y: ag.coord.Y}
 		ag.coord.X += ag.currentDirection.X
 		ag.coord.Y += ag.currentDirection.Y
 
 		// Forcer à rester dans l'environnement
-		if ag.coord.X < 0 {
-			ag.coord.X = 0
-		}
-		if ag.coord.Y < 0 {
-			ag.coord.Y = 0
-		}
-		if ag.coord.X > ag.env.x {
-			ag.coord.X = ag.env.x
-		}
-		if ag.coord.Y > ag.env.y {
-			ag.coord.Y = ag.env.y
-		}
+		ag.stayInBorders()
 
 		// Mettre à jour l'orientation selon la direction courante
-		ag.updateOrientation(Coord{
-			X: ag.coord.X + ag.currentDirection.X,
-			Y: ag.coord.Y + ag.currentDirection.Y,
-		})
+		ag.updateOrientation()
 
 	case Predate:
+		ag.lastCoord = Coord{X: ag.coord.X, Y: ag.coord.Y}
+
 		steering := ag.calculateSteeringForce(ag.target.coord)
 		ag.updatePosition(steering)
+		ag.updateOrientation()
+
 		//l'erreur de panic devrait sûrement être gérée ici
 		env.kill(*ag, *ag.target) // e.g., remove sardine if in kill radius
 		ag.prey = false           // Arrête l'état de prédation
@@ -432,13 +424,13 @@ func (ag *Barracuda) Act(env *Environment) {
 	}
 }
 
-func (ag *Barracuda) updateOrientation(t Coord) {
-	dy := t.Y - ag.coord.Y
-	dx := t.X - ag.coord.X
+func (ag *Barracuda) updateOrientation() {
+	dy := ag.coord.Y - ag.lastCoord.Y
+	dx := ag.coord.X - ag.lastCoord.X
 	ag.orientation = math.Atan2(dy, dx)
 }
 
-// distances between two sets of coordinates
+// EuclideanDistance distances between two sets of coordinates
 func EuclideanDistance(x1, y1, x2, y2 float64) float64 {
 	dx := x2 - x1
 	dy := y2 - y1
@@ -486,6 +478,10 @@ func (ag *Barracuda) updatePosition(steering Coord) {
 	ag.coord.X += steering.X
 	ag.coord.Y += steering.Y
 	//force to stay within the environnment
+	ag.stayInBorders()
+}
+
+func (ag *Barracuda) stayInBorders() {
 	if ag.coord.X < 0 {
 		ag.coord.X = 0
 	}
@@ -498,8 +494,4 @@ func (ag *Barracuda) updatePosition(steering Coord) {
 	if ag.coord.Y > ag.env.y {
 		ag.coord.Y = ag.env.y
 	}
-	ag.updateOrientation(Coord{
-		X: ag.coord.X + steering.X,
-		Y: ag.coord.Y + steering.Y,
-	})
 }
