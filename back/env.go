@@ -56,8 +56,11 @@ func (env *Environment) kill(predator Barracuda, prey Sardine) error {
 	})
 	fmt.Printf("hmm %f \n", dist) //TODO Augustin, à comparer avec l'autre distance on voit une incohérence
 	if dist < killRadius {
-		env.RemoveAgent(&prey)
-		predator.target = nil
+		if &prey != nil {
+			env.RemoveAgent(&prey)
+			predator.target = nil
+		}
+
 	}
 	return nil
 }
