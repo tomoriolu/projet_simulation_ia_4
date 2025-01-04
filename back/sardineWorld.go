@@ -124,15 +124,6 @@ func (ag *Sardine) update(env *Environment) {
 	}
 }
 
-func (ag *Sardine) Direction() {
-	// TODO Joyce faut-il refactor la cohesion dedans ou supprimer?
-}
-
-func (ag *Sardine) Cohesion() {
-	// TODO Joyce faut-il refactor la cohesion dedans ou supprimer?
-	// identifier la sardine la plus proche, et aller vers elle
-}
-
 // Reproduce gère la reproduction des sardines
 // mettre à jour génération=0 quand il y'a reproduction afin d'afficher le petit (sardine)
 func (ag *Sardine) Reproduce(r, c float64) *Sardine {

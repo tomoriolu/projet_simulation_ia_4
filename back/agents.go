@@ -214,9 +214,7 @@ func (ag *Sardine) Act(env *Environment) {
 
 		ag.update(env)
 
-		dy := ag.target.Y - ag.coord.Y
-		dx := ag.target.X - ag.coord.X
-		ag.orientation = math.Atan2(dy, dx)
+		ag.updateOrientaion()
 
 		ag.coord = ag.target
 		ag.WrapEdges()
@@ -242,17 +240,21 @@ func (ag *Sardine) Act(env *Environment) {
 					bestMove = possible
 				}
 			}
-			dx := bestMove.X - ag.coord.X
-			dy := bestMove.Y - ag.coord.Y
-			ag.orientation = math.Atan2(dy, dx)
 
 			ag.lastCoord = ag.coord
+			ag.updateOrientaion()
 			ag.coord = bestMove
 			ag.WrapEdges()
 		} else {
 			log.Println("Aucune perception disponible.")
 		}
 	}
+}
+
+func (ag *Sardine) updateOrientaion() {
+	dy := ag.lastCoord.Y - ag.coord.Y
+	dx := ag.lastCoord.X - ag.coord.X
+	ag.orientation = math.Atan2(dy, dx)
 }
 
 type Barracuda struct {
