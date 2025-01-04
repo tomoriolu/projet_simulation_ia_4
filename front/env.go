@@ -92,14 +92,14 @@ func (g *Game) Draw(screen *ebiten.Image) {
 						radius := boidCircleSize // Just an example
 						ebitenutil.DrawCircle(screen, x, y, radius, image.Opaque)
 					}*/
+
 		case 2:
 			img = g.BarracudaImage
-
-			//TODO Augustin, tu peux utiliser ce block pour ajouter des points dans la liste de ce qui va être affichée
 			back.DebugPointsList = append(back.DebugPointsList, back.DebugPoints{
 				Coord: back.Coord{X: coord.X, Y: coord.Y},
 				Color: color.RGBA{R: 252, G: 3, B: 65, A: 125},
 			})
+			//TODO Augustin, tu peux utiliser ce block pour ajouter des points dans la liste de ce qui va être affichée
 
 		case 3:
 			img = g.PecheurImage

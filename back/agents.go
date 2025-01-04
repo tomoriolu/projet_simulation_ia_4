@@ -416,6 +416,7 @@ func EuclideanDistance(x1, y1, x2, y2 float64) float64 {
 
 func (ag *Barracuda) calculateSteeringForce(target Coord) Coord {
 
+	fmt.Println("Before: %v", ag.coord)
 	desired := Coord{
 		X: target.X - ag.coord.X,
 		Y: target.Y - ag.coord.Y,
@@ -448,6 +449,7 @@ func (ag *Barracuda) calculateSteeringForce(target Coord) Coord {
 		steering.Y = (steering.Y / mag) * maxSteeringForce
 	}
 
+	fmt.Println("After: %v", ag.coord)
 	return steering
 }
 
