@@ -30,20 +30,20 @@ func NewGame(simu *back.Simu, x, y float64) *Game {
 	}
 
 	var err error
-	g.BackgroundImage, _, err = ebitenutil.NewImageFromFile("temp/background_test.PNG")
+	g.BackgroundImage, _, err = ebitenutil.NewImageFromFile("background_test.PNG")
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	g.SardineImage, _, err = ebitenutil.NewImageFromFile("temp/sardine_species1.png")
+	g.SardineImage, _, err = ebitenutil.NewImageFromFile("sardine_species1.png")
 	if err != nil {
 		log.Fatal(err)
 	}
-	g.BarracudaImage, _, err = ebitenutil.NewImageFromFile("temp/barracuda_species2.png")
+	g.BarracudaImage, _, err = ebitenutil.NewImageFromFile("barracuda_species2.png")
 	if err != nil {
 		log.Fatal(err)
 	}
-	g.PecheurImage, _, err = ebitenutil.NewImageFromFile("temp/canneApeche.png")
+	g.PecheurImage, _, err = ebitenutil.NewImageFromFile("canneApeche.png")
 	if err != nil {
 		log.Fatal(err)
 	}
