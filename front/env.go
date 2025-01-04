@@ -1,6 +1,7 @@
 package front
 
 import (
+	"image/color"
 	"log"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -30,20 +31,20 @@ func NewGame(simu *back.Simu, rows, cols float64) *Game {
 	}
 
 	var err error
-	g.BackgroundImage, _, err = ebitenutil.NewImageFromFile("background_test.PNG")
+	g.BackgroundImage, _, err = ebitenutil.NewImageFromFile("temp/background_test.PNG")
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	g.SardineImage, _, err = ebitenutil.NewImageFromFile("sardine_species1.png")
+	g.SardineImage, _, err = ebitenutil.NewImageFromFile("temp/sardine_species1.png")
 	if err != nil {
 		log.Fatal(err)
 	}
-	g.BarracudaImage, _, err = ebitenutil.NewImageFromFile("barracuda_species2.png")
+	g.BarracudaImage, _, err = ebitenutil.NewImageFromFile("temp/barracuda_species2.png")
 	if err != nil {
 		log.Fatal(err)
 	}
-	g.PecheurImage, _, err = ebitenutil.NewImageFromFile("canneApeche.png")
+	g.PecheurImage, _, err = ebitenutil.NewImageFromFile("temp/canneApeche.png")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -72,6 +73,12 @@ func (g *Game) Draw(screen *ebiten.Image) {
 		x := float64(coord.Y) * cellSizeX //  position horizontal
 		y := float64(coord.X) * cellSizeY //  position vertical
 
+		// use it to debug, visuals and real coordinates seems different, i'll fix it today
+		/*		back.DebugPointsList = append(back.DebugPointsList, back.DebugPoints{
+				Coord: back.Coord{X: coord.X, Y: coord.Y},
+				Color: color.RGBA{R: 252, G: 3, B: 65, A: 125},
+			})*/
+
 		//sprite associé à chaque agent
 		var img *ebiten.Image
 		switch agent.Species() {
@@ -87,6 +94,12 @@ func (g *Game) Draw(screen *ebiten.Image) {
 					}*/
 		case 2:
 			img = g.BarracudaImage
+
+			//TODO Augustin, tu peux utiliser ce block pour ajouter des points dans la liste de ce qui va être affichée
+			back.DebugPointsList = append(back.DebugPointsList, back.DebugPoints{
+				Coord: back.Coord{X: coord.X, Y: coord.Y},
+				Color: color.RGBA{R: 252, G: 3, B: 65, A: 125},
+			})
 
 		case 3:
 			img = g.PecheurImage
@@ -107,9 +120,22 @@ func (g *Game) Draw(screen *ebiten.Image) {
 		op.GeoM.Translate(x, y)
 
 		screen.DrawImage(img, op)
+
+		DrawDebugPoints(screen, back.DebugPointsList, cellSizeX, cellSizeY)
 	}
 }
 
 func (g *Game) Layout(outsideWidth, outsideHeight int) (int, int) {
 	return screenWidth, screenHeight
+}
+
+func DrawDebugPoints(screen *ebiten.Image, points []back.DebugPoints, cellSizeX float64, cellSizeY float64) {
+	for _, point := range points {
+		ebitenutil.DrawCircle(
+			screen,
+			point.Coord.X*cellSizeX, point.Coord.Y*cellSizeY,
+			4,
+			point.Color,
+		)
+	}
 }

@@ -1,6 +1,8 @@
 package back
 
 import (
+	"fmt"
+	"image/color"
 	"log"
 	"math"
 	"math/rand"
@@ -43,6 +45,13 @@ type Vector struct {
 
 type AgentID string
 
+type DebugPoints struct {
+	Coord Coord
+	Color color.RGBA
+}
+
+var DebugPointsList []DebugPoints
+
 type Sardine struct {
 	id                   AgentID
 	decision             Action
@@ -63,20 +72,7 @@ type Sardine struct {
 	speed                Vector
 	sprint               bool
 	lastReproductionTime time.Time
-	//sexe            string // "male" ou "female"
-	//generation      int    // 0 = juvénile, 1 = adulte
-
 }
-
-// Méthode pour récupérer la génération de la sardine
-/*func (ag *Sardine) Generation() int {
-	return ag.generation
-}
-
-// Méthode pour récupérer le sexe de la sardine
-func (ag *Sardine) Sexe() string {
-	return ag.sexe
-}*/
 
 // set de sardines
 var SetSardines []Sardine
@@ -426,6 +422,8 @@ func (ag *Barracuda) calculateSteeringForce(target Coord) Coord {
 	}
 
 	distance := EuclideanDistance(ag.coord.X, ag.coord.Y, target.X, target.Y)
+	fmt.Printf("distance restante: %f \n ", distance) // TODO augustin pour comprendre le bug des barracudas
+
 	magnitude := math.Min(float64(ag.speed), distance) // Limiter à la speed max
 	if distance > 0 {
 		desired.X = (desired.X / distance) * magnitude

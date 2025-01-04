@@ -10,9 +10,9 @@ import (
 )
 
 func main() {
-	rows, cols := 200., 200.
+	rows, cols := 200., 300.
 	maxDuration := 1600 * time.Second
-	simu := back.NewSimulation([]int{20, 3, 1}, rows, cols, maxDuration)
+	simu := back.NewSimulation([]int{15, 1, 0}, rows, cols, maxDuration)
 	simu.Start()
 	//simu.Print()
 	g := front.NewGame(simu, rows, cols)

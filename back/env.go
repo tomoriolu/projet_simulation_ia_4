@@ -1,6 +1,7 @@
 package back
 
 import (
+	"fmt"
 	"sync"
 )
 
@@ -45,6 +46,7 @@ func (env *Environment) Do(action Action, predator Agent, targetCoord Coord) err
 					agt.Coord().X, agt.Coord().Y,
 					targetCoord.X, targetCoord.Y,
 				)
+				fmt.Printf("%f \n", dist) //TODO Augustin, à comparer avec l'autre distance on voit une incohérence
 				if dist < killRadius {
 					env.RemoveAgent(agt)
 					break // une sardine mangée par pas, il faudrait même peut-être mettre un temps d'attente
