@@ -1,6 +1,7 @@
 package front
 
 import (
+	"image"
 	"log"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -9,8 +10,8 @@ import (
 )
 
 const (
-	screenWidth  = 1200
-	screenHeight = 800
+	screenWidth  = 1620
+	screenHeight = 1080
 )
 
 type Game struct {
@@ -80,11 +81,11 @@ func (g *Game) Draw(screen *ebiten.Image) {
 			coord = agent.Coord()
 
 			//pour voir les zones de Boid des sardines
-			/*			if sardine, ok := agent.(*back.Sardine); ok {
-						boidCircleSize := sardine.BoidVision()
-						radius := boidCircleSize
-						ebitenutil.DrawCircle(screen, x, y, radius, image.Opaque)
-					}*/
+			if sardine, ok := agent.(*back.Sardine); ok {
+				boidCircleSize := sardine.BoidVision()
+				radius := boidCircleSize
+				ebitenutil.DrawCircle(screen, x, y, radius, image.Opaque)
+			}
 			/*back.DebugPointsList = append(back.DebugPointsList, back.DebugPoints{
 				Coord: back.Coord{X: coord.X, Y: coord.Y},
 				Color: color.RGBA{R: 252, G: 3, B: 65, A: 125},
