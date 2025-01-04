@@ -126,19 +126,19 @@ func (ag *Sardine) update(env *Environment) {
 
 // Reproduce gère la reproduction des sardines
 // mettre à jour génération=0 quand il y'a reproduction afin d'afficher le petit (sardine)
-func (ag *Sardine) Reproduce(r, c float64) *Sardine {
+func (ag *Sardine) Reproduce(x, y float64) *Sardine {
 	now := time.Now()
 	reproductionCooldown := 15 * time.Second // Cooldown de reproduction
 
 	for _, agent := range ag.env.ags {
 		if otherSardine, ok := agent.(*Sardine); ok && otherSardine != ag {
-			if EuclideanDistance(ag.coord.X, ag.coord.Y, otherSardine.coord.X, otherSardine.coord.Y) < 10 &&
+			if EuclideanDistance(ag.coord.X, ag.coord.Y, otherSardine.coord.X, otherSardine.coord.Y) < 6 &&
 				now.Sub(ag.lastReproductionTime) > reproductionCooldown &&
 				now.Sub(otherSardine.lastReproductionTime) > reproductionCooldown {
 
 				// Créer une nouvelle sardine
 				newSardineID := fmt.Sprintf("Sardine #%d", rand.Intn(1000))
-				newSardine := NewSardine(newSardineID, ag.env, r, c)
+				newSardine := NewSardine(newSardineID, ag.env, x, y)
 
 				// Positionner le bébé au centre des parents
 				newSardine.coord.X = (ag.coord.X + otherSardine.coord.X) / 2

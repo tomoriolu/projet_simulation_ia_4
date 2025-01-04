@@ -60,7 +60,7 @@ func (env *Environment) kill(predator Barracuda, prey Sardine) error {
 			env.RemoveAgent(&prey)
 			predator.target = nil
 		}
-
+		predator.target = nil
 	}
 	return nil
 }
