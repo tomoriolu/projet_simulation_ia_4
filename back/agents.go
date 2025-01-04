@@ -484,14 +484,18 @@ func (ag *Barracuda) updatePosition(steering Coord) {
 func (ag *Barracuda) stayInBorders() {
 	if ag.coord.X < 0 {
 		ag.coord.X = 0
+		ag.moveCount = 0
 	}
 	if ag.coord.Y < 0 {
 		ag.coord.Y = 0
+		ag.moveCount = 0
 	}
 	if ag.coord.X > ag.env.x {
 		ag.coord.X = ag.env.x
+		ag.moveCount = 0
 	}
 	if ag.coord.Y > ag.env.y {
 		ag.coord.Y = ag.env.y
+		ag.moveCount = 0
 	}
 }
