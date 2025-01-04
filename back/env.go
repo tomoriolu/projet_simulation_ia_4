@@ -61,7 +61,7 @@ func (env *Environment) kill(predator Barracuda, prey Sardine) error {
 			predator.target = nil
 			predator.predationCount = 0
 		}
-
+		predator.target = nil
 	}
 	return nil
 }
