@@ -10,9 +10,7 @@ import (
 
 const (
 	SECURITYD        = 200
-	centerAttraction = 1.01
-	SECURITYD = 10
-	OrientationDist = 150
+	centerAttraction = 0.0009
 )
 
 // écarts de normalizations & min/max, peut-être à revoir pour converger plus vite?
@@ -44,7 +42,7 @@ func (ag *Sardine) WrapEdges() {
 		if ag.coord.Y > Y {
 			ag.coord.Y = Y
 		}
-		ag.orientation += (rand.Float64() - 0.5) * math.Pi / 4 // Randomize orientation slightly
+		ag.orientation += (rand.Float64() - 0.5) * math.Pi / 4
 	}
 }
 
@@ -93,12 +91,6 @@ func (ag *Sardine) update(env *Environment) {
 			averagePosition.X += other.coord.X
 			averagePosition.Y += other.coord.Y
 
-			if ag.Distance(other) < OrientationDist {
-
-				averagePosition.X += other.coord.X
-				averagePosition.Y += other.coord.Y
-			}
-
 			if ag.Distance(other) < SECURITYD {
 
 				diffX := ag.coord.X - other.coord.X
@@ -120,10 +112,17 @@ func (ag *Sardine) update(env *Environment) {
 		averagePosition.Y /= float64(numN)
 		averageSeparation.Y /= float64(numN)
 
-		ag.speed.X += averageVelocity.X*0.03 + (averagePosition.X-ag.coord.X)*0.08 - averageSeparation.X*0.01
-		ag.speed.Y += averageVelocity.Y*0.03 + (averagePosition.Y-ag.coord.Y)*0.08 - averageSeparation.Y*0.01
+		ag.speed.X += averageVelocity.X*0.02 + (averagePosition.X-ag.coord.X)*0.08 - averageSeparation.X*0.01
+		ag.speed.Y += averageVelocity.Y*0.02 + (averagePosition.Y-ag.coord.Y)*0.08 - averageSeparation.Y*0.01
 
+		//attraction toward center
+		centerDiffX := (150) - ag.coord.X
+		centerDiffY := (100) - ag.coord.Y
+
+		ag.speed.X += centerDiffX * centerAttraction
+		ag.speed.Y += centerDiffY * centerAttraction
 		ag.limitSpeed(float64(8))
+
 		ax := ag.speed.X
 		ay := ag.speed.Y
 
