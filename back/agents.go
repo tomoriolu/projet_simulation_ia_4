@@ -86,7 +86,7 @@ func NewSardine(id string, env *Environment, x float64, y float64, energy int, v
 		target:               Coord{},
 		percept:              []Coord{},
 		energy:               energy,
-		boidvision:           70,
+		boidvision:           80,
 		vision:               vision,
 		env:                  env,
 		species:              1,
@@ -117,12 +117,20 @@ func (ag *Sardine) Coord() Coord {
 	return ag.coord
 }
 
+func (ag *Sardine) Energy() int {
+	return ag.energy
+}
+
 func (ag *Sardine) Vision() float64 {
 	return ag.vision
 }
 
 func (ag *Sardine) Orientation() float64 {
 	return ag.orientation
+}
+
+func (ag *Sardine) BaseSpeed() float64 {
+	return ag.baseSpeed
 }
 
 func (ag *Sardine) BoidVision() float64 {

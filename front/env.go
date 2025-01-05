@@ -1,11 +1,19 @@
 package front
 
 import (
+	"image"
+	"image/color"
+	"log"
+
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
+	"github.com/hajimehoshi/ebiten/v2/inpututil"
 	"gitlab.utc.fr/jtchuend/projetsimulationia04/back"
-	"image"
-	"log"
+	"gonum.org/v1/plot"
+	"gonum.org/v1/plot/plotter"
+	"gonum.org/v1/plot/vg"
+	"gonum.org/v1/plot/vg/draw"
+	"gonum.org/v1/plot/vg/vgimg"
 )
 
 const (
@@ -20,14 +28,26 @@ type Game struct {
 	PecheurImage    *ebiten.Image
 	Simu            *back.Simu
 	x, y            float64
+
+	// pour les graphs de génétique
+	graphImg    *ebiten.Image
+	graphEnergy plotter.XYs
+	graphVision plotter.XYs
+	graphSpeed  plotter.XYs
+	xAxisValue  float64
+	showGraphs  bool
 }
 
 func NewGame(simu *back.Simu, x, y float64) *Game {
 	g := &Game{
-		Simu: simu,
-		x:    y, // pour corriger l'utilisation étrange d'ebiten des coordonnées, à ne pas modifier
-		y:    x,
+		Simu:        simu,
+		x:           y, // Ebiten-specific coordinate usage
+		y:           x,
+		graphEnergy: plotter.XYs{},
+		graphVision: plotter.XYs{},
+		graphSpeed:  plotter.XYs{},
 	}
+	g.updateGraph()
 
 	var err error
 	g.BackgroundImage, _, err = ebitenutil.NewImageFromFile("front/images/background/background_test.PNG")
@@ -52,22 +72,50 @@ func NewGame(simu *back.Simu, x, y float64) *Game {
 }
 
 func (g *Game) Update() error {
+	// affichage/désaffichage des graphs
+	if inpututil.IsKeyJustPressed(ebiten.KeyG) {
+		g.showGraphs = !g.showGraphs
+	}
+	// à chaque pas de la simu on recalcule toutes les valeurs et on incrémente l'axe des abscisses
+	g.xAxisValue++
+
+	/*	avgEnergy := AverageSardineAttribute(func(s *back.Sardine) float64 {
+		return s.Vision()
+	})*/
+	avgEnergy := AverageSardineAttribute(func(s *back.Sardine) float64 {
+		return float64(s.Energy())
+	})
+	avgVision := AverageSardineAttribute(func(s *back.Sardine) float64 {
+		return s.Vision()
+	})
+	avgBaseSpeed := AverageSardineAttribute(func(s *back.Sardine) float64 {
+		return s.BaseSpeed()
+	})
+
+	g.graphEnergy = append(g.graphEnergy, plotter.XY{X: g.xAxisValue, Y: avgEnergy})
+	g.graphVision = append(g.graphVision, plotter.XY{X: g.xAxisValue, Y: avgVision})
+	g.graphSpeed = append(g.graphSpeed, plotter.XY{X: g.xAxisValue, Y: avgBaseSpeed})
+
+	// on actualise les graphs si on les affiche
+	if g.showGraphs {
+		g.updateGraph()
+	}
+
 	g.Simu.Step()
+
 	return nil
 }
 
 func (g *Game) Draw(screen *ebiten.Image) {
+	// Draw the background
 	screen.DrawImage(g.BackgroundImage, nil)
 
 	cellSizeX := float64(screenWidth) / float64(g.y)
 	cellSizeY := float64(screenHeight) / float64(g.x)
-
 	scaleFactor := 0.2
 
-	//on itère sur les agents
+	// Draw all agents
 	for _, agent := range g.Simu.Env().Agents() {
-
-		//positions de l'agent
 		coord := agent.Coord()
 		x := float64(coord.X) * cellSizeX //  position horizontal
 		y := float64(coord.Y) * cellSizeY //  position vertical
@@ -85,39 +133,37 @@ func (g *Game) Draw(screen *ebiten.Image) {
 				radius := boidCircleSize
 				ebitenutil.DrawCircle(screen, x, y, radius, image.Opaque)
 			}
-			/*back.DebugPointsList = append(back.DebugPointsList, back.DebugPoints{
-				Coord: back.Coord{X: coord.X, Y: coord.Y},
-				Color: color.RGBA{R: 252, G: 3, B: 65, A: 125},
-			})*/
 		case 2:
 			img = g.BarracudaImage
-			/*			back.DebugPointsList = append(back.DebugPointsList, back.DebugPoints{
-						Coord: back.Coord{X: coord.X, Y: coord.Y},
-						Color: color.RGBA{R: 252, G: 3, B: 65, A: 125},
-					})*/
-			//TODO Augustin, tu peux utiliser ce block pour ajouter des points dans la liste de ce qui va être affichée
-
 		case 3:
 			img = g.PecheurImage
 		}
 
 		w, h := img.Size()
-
 		op := &ebiten.DrawImageOptions{}
-
 		op.GeoM.Scale(scaleFactor, scaleFactor)
-
 		centerX := float64(w) / 2
 		centerY := float64(h) / 2
 		op.GeoM.Translate(-centerX*scaleFactor, -centerY*scaleFactor)
-
 		op.GeoM.Rotate(agent.Orientation())
-
 		op.GeoM.Translate(x, y)
-
 		screen.DrawImage(img, op)
 
 		DrawDebugPoints(screen, back.DebugPointsList, cellSizeX, cellSizeY)
+	}
+
+	ebitenutil.DebugPrint(screen, "Press 'G' to toggle 3-line graphs")
+
+	// si le boolean d'affichage est actif on affiche le graph
+	if g.showGraphs {
+		log.Println("Menu toggled")
+		menuBg := ebiten.NewImage(screen.Bounds().Dx(), screen.Bounds().Dy())
+		menuBg.Fill(color.RGBA{0, 0, 0, 128})
+		screen.DrawImage(menuBg, nil)
+
+		opts := &ebiten.DrawImageOptions{}
+		opts.GeoM.Translate(100, 100)
+		screen.DrawImage(g.graphImg, opts)
 	}
 }
 
@@ -125,6 +171,7 @@ func (g *Game) Layout(outsideWidth, outsideHeight int) (int, int) {
 	return screenWidth, screenHeight
 }
 
+// fonction de debuggin, affiche l'ensemble des points de la liste DebugPoints présente dans le back
 func DrawDebugPoints(screen *ebiten.Image, points []back.DebugPoints, cellSizeX float64, cellSizeY float64) {
 	for _, point := range points {
 		ebitenutil.DrawCircle(
@@ -134,4 +181,73 @@ func DrawDebugPoints(screen *ebiten.Image, points []back.DebugPoints, cellSizeX 
 			point.Color,
 		)
 	}
+}
+
+// updateGraph créer un graph gonum avec puis le converti en image ebiten
+// converts it to an Ebiten image, and updates g.graphImg.
+func (g *Game) updateGraph() {
+	p := plot.New()
+	// légendes
+	p.Title.Text = "Genetics modifications over Time"
+	p.X.Label.Text = "Simulation iteration"
+	p.Y.Label.Text = "Value"
+
+	// courbe de l'énergie
+	energyLine, err := plotter.NewLine(g.graphEnergy)
+	if err != nil {
+		log.Println("Error creating energy line:", err)
+		return
+	}
+	energyLine.Color = color.RGBA{R: 255, A: 255} // Red line
+
+	// courbe de la vision
+	visionLine, err := plotter.NewLine(g.graphVision)
+	if err != nil {
+		log.Println("Error creating vision line:", err)
+		return
+	}
+	visionLine.Color = color.RGBA{G: 255, A: 255} // Green line
+
+	// courbe de la vitesse
+	speedLine, err := plotter.NewLine(g.graphSpeed)
+	if err != nil {
+		log.Println("Error creating speed line:", err)
+		return
+	}
+	speedLine.Color = color.RGBA{B: 255, A: 255} // Blue line
+
+	// pour inclure les lignes et légendes
+	p.Add(energyLine, visionLine, speedLine)
+	p.Legend.Add("Energy", energyLine)
+	p.Legend.Add("Vision", visionLine)
+	p.Legend.Add("Speed", speedLine)
+
+	// taille finale du graph, peut-être rendre modulable dans la durée de la simu?
+	p.X.Min = 0
+	p.X.Max = 10000
+	p.Y.Min = 30
+	p.Y.Max = 120
+
+	// dimensions de l'affichage
+	width := 1050
+	height := 600
+	img := vgimg.New(vg.Length(width), vg.Length(height))
+	dc := draw.New(img)
+
+	p.Draw(dc)
+
+	// on converti le graph Gonum en image Ebiten
+	g.graphImg = ebiten.NewImageFromImage(img.Image())
+}
+
+// fonction de calcul de la moyenne des attributs de la pop de sardine pour une fonction getter choisie
+func AverageSardineAttribute(getAttribute func(s *back.Sardine) float64) float64 {
+	if len(back.SetSardines) == 0 {
+		return 0
+	}
+	var sum float64
+	for i := range back.SetSardines {
+		sum += getAttribute(&back.SetSardines[i])
+	}
+	return sum / float64(len(back.SetSardines))
 }
