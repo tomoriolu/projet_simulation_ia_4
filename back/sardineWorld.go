@@ -1,7 +1,6 @@
 package back
 
 import (
-	"fmt"
 	"log"
 	"math"
 	"math/rand"
@@ -12,11 +11,11 @@ const (
 	SECURITYD = 200
 )
 
-// écarts de normalizations & min/max
+// écarts de normalizations & min/max, peut-être à revoir pour converger plus vite?
 const (
-	energyMutationFactor    = 0.1  // ±10% mutation
-	visionMutationFactor    = 0.05 // ±5% mutation
-	baseSpeedMutationFactor = 0.05 // ±5% mutation
+	energyMutationFactor    = 0.07 // ±7% mutation
+	visionMutationFactor    = 0.07 // ±7% mutation
+	baseSpeedMutationFactor = 0.07 // ±7% mutation
 
 	minEnergy, maxEnergy       = 50, 150
 	minVision, maxVision       = 35.0, 45.0
@@ -143,13 +142,14 @@ func (ag *Sardine) Reproduce() *Sardine {
 
 	for _, agent := range ag.env.ags {
 		if otherSardine, ok := agent.(*Sardine); ok && otherSardine != ag {
+			// si les deux sardines sont assez proches et pas en cooldown de reproduction
 			if EuclideanDistance(ag.coord.X, ag.coord.Y, otherSardine.coord.X, otherSardine.coord.Y) < 6 &&
 				now.Sub(ag.lastReproductionTime) > reproductionCooldown &&
 				now.Sub(otherSardine.lastReproductionTime) > reproductionCooldown {
 
 				// Créer une nouvelle sardine
-				//TODO meilleur ID, garder un compteur global pour tous les agents? à itérer dans les factories?
-				newSardineID := fmt.Sprintf("Sardine #%d", rand.Intn(50000))
+				IdCount++
+				newSardineID := string(rune(IdCount))
 
 				newSardineX := (ag.coord.X + otherSardine.coord.X) / 2
 				newSardineY := (ag.coord.Y + otherSardine.coord.Y) / 2
@@ -185,7 +185,6 @@ func (ag *Sardine) Reproduce() *Sardine {
 }
 
 // fonctions utilitaires
-
 func applyMutation(value float64, mutationFactor, minValue, maxValue float64) float64 {
 	mutation := value * ((rand.Float64() * 2 * mutationFactor) - mutationFactor) // ±mutationFactor
 	value += mutation

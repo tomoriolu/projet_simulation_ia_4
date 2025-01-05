@@ -51,6 +51,7 @@ type DebugPoints struct {
 }
 
 var DebugPointsList []DebugPoints
+var IdCount int
 
 type Sardine struct {
 	id                   AgentID
@@ -99,6 +100,7 @@ func NewSardine(id string, env *Environment, x float64, y float64, energy int, v
 		lastReproductionTime: time.Time{},
 		baseSpeed:            baseSpeed,
 	}
+	IdCount++
 	SetSardines = append(SetSardines, NewS)
 	return &NewS
 }
@@ -280,6 +282,7 @@ type Barracuda struct {
 }
 
 func NewBarracuda(id string, env *Environment, x, y float64) *Barracuda {
+	IdCount++
 	return &Barracuda{
 		id:             AgentID(id),
 		decision:       Noop,

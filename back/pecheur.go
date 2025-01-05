@@ -30,6 +30,7 @@ func NewPecheur(id string, env *Environment, x float64, y float64, cap int, pat 
 		fmt.Errorf("capacité pecheur non valide")
 		return &Pecheur{}
 	} else {
+		IdCount++
 		newP := Pecheur{
 			AgentID(id),
 			Noop,
