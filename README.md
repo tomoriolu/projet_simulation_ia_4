@@ -11,7 +11,6 @@ Gocéan est un projet de simulation interactif d'un écosystème marin, où des 
   - Se déplacent en groupes selon des règles de cohésion, d'alignement et de séparation (modèle de Boids).
   - Vision limitée à une zone circulaire définie.
   - Capacité de reproduction sous conditions spécifiques (énergie suffisante, proximité d’un partenaire).
-  - Évitent les collisions avec d'autres agents.
   - Possèdent des caractéristiques individuelles :
     - **Énergie** : Diminution progressive dans le temps, régénérée par des actions spécifiques.
     - **Vision** : Définie par un rayon en pixels.
@@ -20,15 +19,15 @@ Gocéan est un projet de simulation interactif d'un écosystème marin, où des 
 - **Barracudas** :
   - Prédateurs des sardines.
   - Poursuivent les sardines détectées dans leur champ de vision.
-  - Capacité à régénérer leur énergie en capturant des sardines.
-  - Comportement semi-aléatoire lorsqu’aucune proie n’est détectée.
+  - Comportement semi-aléatoire lorsqu’aucune proie n’est détectée, ils suivent une direction pendant un temps donnée.
+  - Lorsque l'un d'entre eux mange une sardine, alors il effectue un cycle de mouvement selon une direction aléatoire.
 
 - **Pêcheurs** :
   - Agents fixes ou mobiles avec une capacité limitée de capture.
   - Stratégie de déplacement pour maximiser les captures.
   - Gestion de leur zone d’influence.
 
-### Comportements Biologiques
+### Comportements Biologiques 
 - Cohésion : Tendance à rester groupés pour les sardines.
 - Séparation : Évitement des collisions entre agents proches.
 - Alignement : Synchronisation des vitesses et orientations dans un banc.
@@ -41,7 +40,7 @@ Gocéan est un projet de simulation interactif d'un écosystème marin, où des 
   - Barracudas : 🦈
   - Pêcheurs : 🎣
 - Animation fluide des déplacements et interactions.
-- Possibilité de représenter les zones de perception des agents.
+- Possibilité de représenter les zones de perception des agents et les chemins parcourus.
 
 ### Paramètres Configurables
 - Dimensions de la grille (colonnes, lignes).
