@@ -61,7 +61,7 @@ func NewGame(simu *back.Simu, x, y float64) *Game {
 	if err != nil {
 		log.Fatal(err)
 	}
-	g.BarracudaImage, _, err = ebitenutil.NewImageFromFile("front/images/agents/barracuda_species2.png")
+	g.BarracudaImage, _, err = ebitenutil.NewImageFromFile("temp/requin-mignon-dans-style-pixel-art_475147-1313.png")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -85,7 +85,7 @@ func (g *Game) Update() error {
 		return s.Vision()
 	})*/
 	avgEnergy := AverageSardineAttribute(func(s *back.Sardine) float64 {
-		return float64(s.Energy())
+		return float64(s.EnergyMax())
 	})
 	avgVision := AverageSardineAttribute(func(s *back.Sardine) float64 {
 		return s.Vision()
@@ -129,19 +129,19 @@ func (g *Game) Draw(screen *ebiten.Image) {
 			coord = agent.Coord()
 
 			//pour voir les zones de Boid des sardines
-			if sardine, ok := agent.(*back.Sardine); ok {
-				boidCircleSize := sardine.BoidVision()
-				radius := boidCircleSize
-				ebitenutil.DrawCircle(screen, x, y, radius, image.Opaque)
-			}
+			/*			if sardine, ok := agent.(*back.Sardine); ok {
+						boidCircleSize := sardine.BoidVision()
+						radius := boidCircleSize
+						ebitenutil.DrawCircle(screen, x, y, radius, image.Opaque)
+					}*/
 		case 2:
 			img = g.BarracudaImage
 
 		case 3:
 			img = g.PecheurImage
 			color := color.RGBA{R: 255, G: 0, B: 0, A: 255}
-			DrawCircleOutline(screen, x, y, back.FishRad, color)
-			ebitenutil.DrawCircle(screen, x, y, back.FishRad, image.Opaque)
+			DrawCircleOutline(screen, x, y, back.FishRad*4.5, color)
+			ebitenutil.DrawCircle(screen, x, y, back.FishRad*4.5, image.Opaque)
 
 		}
 

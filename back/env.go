@@ -28,6 +28,8 @@ func NewEnvironment(ags []Agent, x, y float64) *Environment {
 }
 
 func (env *Environment) AddAgent(agt Agent) {
+	env.Lock()
+	defer env.Unlock()
 	env.ags = append(env.ags, agt)
 	env.agentCount++
 }
@@ -35,8 +37,8 @@ func (env *Environment) AddAgent(agt Agent) {
 func (env *Environment) kill(predator Barracuda, prey Sardine) error {
 	//fmt.Printf("%f", prey)
 	//predator agent a utiliser après pour gérer sa faim TODO Augustin
-	// env.Lock()
-	// defer env.Unlock()
+	/*	env.Lock()
+		defer env.Unlock()*/
 
 	const killRadius = 6.0
 	dist := EuclideanDistance(
@@ -74,12 +76,25 @@ func (env *Environment) kill(predator Barracuda, prey Sardine) error {
 // Agents getter des agents de l'environment
 func (env *Environment) Agents() []Agent {
 	env.RLock()
-	defer func() {
-		env.RUnlock()
-	}()
-	return env.ags
+	defer env.RUnlock()
+	copyOfAgents := make([]Agent, len(env.ags))
+	copy(copyOfAgents, env.ags)
+	return copyOfAgents
 }
 
+// X getter en X
+func (env *Environment) X() float64 {
+	env.RLock()
+	defer env.RUnlock()
+	return env.x
+}
+
+// Y getter en Y
+func (env *Environment) Y() float64 {
+	env.RLock()
+	defer env.RUnlock()
+	return env.y
+}
 func (env *Environment) Bounds() Coord {
 	return Coord{
 		X: env.x,
@@ -88,6 +103,8 @@ func (env *Environment) Bounds() Coord {
 }
 
 func (env *Environment) RemoveAgent(agt Agent) {
+	env.Lock()
+	defer env.Unlock()
 
 	agt.Stop()
 

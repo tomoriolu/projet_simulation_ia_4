@@ -87,18 +87,11 @@ func (ag *Pecheur) Deliberate() {
 	// il a une probabilité croissante avec sa capacité, d'attraper un poisson
 	// il bouge ou pas en fonction de sa patience
 	r := rand.Float64()
-	p := float64(ag.capacite) / float64((1 + ag.capacite))
+	p := float64(ag.capacite) / float64(1+ag.capacite)
 	if r > p {
 		ag.decision = Move
 	} else {
 		ag.decision = Catch
-		/*r := rand.Float64()
-		p := float64(ag.capacite) / float64((1 + ag.capacite))
-		if r <= p {
-			ag.decision = Catch
-		} else {
-			ag.decision = Noop
-		}*/
 	}
 
 }
@@ -116,7 +109,7 @@ func (ag *Pecheur) Start() {
 	}()
 }
 
-const FishRad = 20
+const FishRad = 17
 
 func (ag *Pecheur) Act(env *Environment) {
 	if ag.decision == Noop {
@@ -136,21 +129,13 @@ func (ag *Pecheur) Act(env *Environment) {
 		//sensibilité de l'entourage
 		for _, other := range env.ags {
 			if EuclideanDistance(ag.coord.X, ag.coord.Y, other.Coord().X, other.Coord().Y) < FishRad {
-				env.ReplaceAgentByother(ag.coord, other.Coord(), ag.species, 1)
+				const specieTargeted = 1
+				if other.Species() == specieTargeted {
+					env.RemoveAgent(other)
+				}
 			}
-
 		}
 
 	}
-}
 
-func (env *Environment) ReplaceAgentByother(c Coord, newc Coord, self int, target int) (err error) {
-
-	for _, agt := range env.ags {
-		if agt.Coord() == newc && agt.Species() == target {
-			env.RemoveAgent(agt)
-			break
-		}
-	}
-	return nil
 }

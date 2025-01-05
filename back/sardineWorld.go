@@ -4,11 +4,13 @@ import (
 	"log"
 	"math"
 	"math/rand"
+	"strconv"
 	"time"
 )
 
 const (
-	SECURITYD = 200
+	SECURITYD        = 200
+	centerAttraction = 1.01
 )
 
 // écarts de normalizations & min/max, peut-être à revoir pour converger plus vite?
@@ -32,13 +34,15 @@ func (ag *Sardine) WrapEdges() {
 		if ag.coord.Y < 0 {
 			ag.coord.Y = 0
 		}
-		if ag.coord.X > ag.env.x {
-			ag.coord.X = ag.env.x
+		X := ag.env.X()
+		if ag.coord.X > X {
+			ag.coord.X = X
 		}
-		if ag.coord.Y > ag.env.y {
-			ag.coord.Y = ag.env.y
+		Y := ag.env.Y()
+		if ag.coord.Y > Y {
+			ag.coord.Y = Y
 		}
-		ag.orientation = rand.Float64()
+		ag.orientation += (rand.Float64() - 0.5) * math.Pi / 4 // Randomize orientation slightly
 	}
 }
 
@@ -58,8 +62,6 @@ func (ag *Sardine) limitSpeed(maxspeed float64) {
 }
 
 func (ag *Sardine) update(env *Environment) {
-	ag.env.RLock()
-	defer ag.env.RUnlock()
 
 	averageVelocity := Vector{0, 0}
 	averagePosition := Vector{0, 0}
@@ -110,8 +112,8 @@ func (ag *Sardine) update(env *Environment) {
 		averagePosition.Y /= float64(numN)
 		averageSeparation.Y /= float64(numN)
 
-		ag.speed.X += averageVelocity.X*0.02 + (averagePosition.X-ag.coord.X)*0.08 - averageSeparation.X*0.01
-		ag.speed.Y += averageVelocity.Y*0.02 + (averagePosition.Y-ag.coord.Y)*0.08 - averageSeparation.Y*0.01
+		ag.speed.X += averageVelocity.X*0.03 + (averagePosition.X-ag.coord.X)*0.08 - averageSeparation.X*0.01
+		ag.speed.Y += averageVelocity.Y*0.03 + (averagePosition.Y-ag.coord.Y)*0.08 - averageSeparation.Y*0.01
 
 		ag.limitSpeed(float64(8))
 		ax := ag.speed.X
@@ -140,7 +142,7 @@ func (ag *Sardine) Reproduce() *Sardine {
 	now := time.Now()
 	reproductionCooldown := 25 * time.Second // Cooldown de reproduction
 
-	for _, agent := range ag.env.ags {
+	for _, agent := range ag.env.Agents() {
 		if otherSardine, ok := agent.(*Sardine); ok && otherSardine != ag {
 			// si les deux sardines sont assez proches et pas en cooldown de reproduction
 			if EuclideanDistance(ag.coord.X, ag.coord.Y, otherSardine.coord.X, otherSardine.coord.Y) < 6 &&
@@ -149,7 +151,7 @@ func (ag *Sardine) Reproduce() *Sardine {
 
 				// Créer une nouvelle sardine
 				IdCount++
-				newSardineID := string(rune(IdCount))
+				newSardineID := strconv.Itoa(IdCount)
 
 				newSardineX := (ag.coord.X + otherSardine.coord.X) / 2
 				newSardineY := (ag.coord.Y + otherSardine.coord.Y) / 2

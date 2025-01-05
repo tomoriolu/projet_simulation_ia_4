@@ -17,6 +17,7 @@ type Simu struct {
 
 func NewSimulation(agentCount []int, x float64, y float64, maxDuration time.Duration) (simu *Simu) {
 	simu = &Simu{}
+	simu.maxDuration = maxDuration
 	simu.agents = make([]Agent, 0, agentCount[0]+agentCount[1]+agentCount[2])
 	simu.env = *NewEnvironment([]Agent{}, x, y)
 
@@ -45,7 +46,7 @@ func sardineFirstGeneration(agentCount []int, x float64, y float64, simu *Simu) 
 
 	meanVision, stddevVision := 40.0, 2.0
 
-	meanEnergy, stddevEnergy := 100, 10
+	meanEnergy, stddevEnergy := 40, 10
 
 	meanBaseSpeed, stddevBaseSpeed := 65.0, 2.0
 

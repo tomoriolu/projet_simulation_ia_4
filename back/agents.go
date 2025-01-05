@@ -25,12 +25,13 @@ type Agent interface {
 type Action int64
 
 const (
-	Noop    = 0
-	Talk    = 1
-	Move    = 2
-	Predate = 3
-	Flee    = 4
-	Catch   = 5
+	Noop          = 0
+	Talk          = 1
+	Move          = 2
+	Predate       = 3
+	Flee          = 4
+	Catch         = 5
+	smoothingSize = 5
 )
 
 type Coord struct {
@@ -59,6 +60,7 @@ type Sardine struct {
 	coord                Coord
 	target               Coord
 	percept              []Coord
+	energyMax            int
 	energy               int
 	boidvision           float64
 	vision               float64
@@ -85,6 +87,7 @@ func NewSardine(id string, env *Environment, x float64, y float64, energy int, v
 		coord:                Coord{X: x, Y: y},
 		target:               Coord{},
 		percept:              []Coord{},
+		energyMax:            energy,
 		energy:               energy,
 		boidvision:           80,
 		vision:               vision,
@@ -119,6 +122,10 @@ func (ag *Sardine) Coord() Coord {
 
 func (ag *Sardine) Energy() int {
 	return ag.energy
+}
+
+func (ag *Sardine) EnergyMax() int {
+	return ag.energyMax
 }
 
 func (ag *Sardine) Vision() float64 {
@@ -175,12 +182,9 @@ func (ag *Sardine) Percept(env *Environment) {
 	ag.predatorsCoords = nil
 
 	for _, other := range env.Agents() {
-		if other.AgentID() == ag.id {
-			continue
-		}
-		dist := EuclideanDistance(ag.coord.X, ag.coord.Y, other.Coord().X, other.Coord().Y)
-		if dist <= ag.vision {
-			if other.Species() == 2 {
+		if other.Species() == 2 {
+			dist := EuclideanDistance(ag.coord.X, ag.coord.Y, other.Coord().X, other.Coord().Y)
+			if dist <= ag.vision {
 				ag.predator = true
 				ag.predatorsCoords = append(ag.predatorsCoords, other.Coord())
 			}
@@ -196,7 +200,7 @@ func (ag *Sardine) Percept(env *Environment) {
 			newX := ag.coord.X + float64(dx)
 			newY := ag.coord.Y + float64(dy)
 
-			if newX >= 0 && newX < env.x && newY >= 0 && newY < env.y {
+			if newX >= 0 && newX < env.X() && newY >= 0 && newY < env.Y() {
 				ag.percept = append(ag.percept, Coord{X: newX, Y: newY})
 			}
 		}
@@ -215,17 +219,16 @@ func (ag *Sardine) Act(env *Environment) {
 	switch ag.decision {
 	case Move:
 
-		if ag.energy < 100 {
+		if ag.energy < ag.energyMax {
 			ag.energy++
 		}
 		ag.sprint = true
 
+		ag.lastCoord = ag.coord
+		ag.update(env)
 		// aléatoire pour éviter les cyles dans l'algo de Boid
 		ag.speed.X += (float64(rand.Intn(3)) - 1) * 0.1
 		ag.speed.Y += (float64(rand.Intn(3)) - 1) * 0.1
-
-		ag.lastCoord = ag.coord
-		ag.update(env)
 
 		ag.coord = ag.target
 
@@ -237,34 +240,49 @@ func (ag *Sardine) Act(env *Environment) {
 
 	case Flee:
 		if ag.energy > 0 {
-			ag.energy--
+			ag.energy -= 5
 			ag.sprint = true
 		} else {
 			ag.sprint = false
 		}
 
-		if len(ag.percept) > 0 {
-			bestMove := ag.coord
-			var bestScore float64 = 0
-			for _, possible := range ag.percept {
-				var sumDist float64
-				for _, pred := range ag.predatorsCoords {
-					sumDist += EuclideanDistance(possible.X, possible.Y, pred.X, pred.Y)
-				}
-				if sumDist > bestScore {
-					bestScore = sumDist
-					bestMove = possible
+		if len(ag.predatorsCoords) > 0 {
+			fleeVector := Vector{0, 0} // Initialize a vector to sum up the fleeing directions
+
+			for _, pred := range ag.predatorsCoords {
+				dx := ag.coord.X - pred.X
+				dy := ag.coord.Y - pred.Y
+				distance := math.Sqrt(dx*dx + dy*dy)
+
+				if distance > 0 {
+					// Add normalized direction away from the predator to fleeVector
+					fleeVector.X += dx / distance
+					fleeVector.Y += dy / distance
 				}
 			}
-			dx := bestMove.X - ag.coord.X
-			dy := bestMove.Y - ag.coord.Y
-			ag.orientation = math.Atan2(dy, dx)
 
-			ag.lastCoord = ag.coord
-			ag.coord = bestMove
+			// Normalize fleeVector to get direction
+			fleeMagnitude := math.Sqrt(fleeVector.X*fleeVector.X + fleeVector.Y*fleeVector.Y)
+			if fleeMagnitude > 0 {
+				fleeVector.X /= fleeMagnitude
+				fleeVector.Y /= fleeMagnitude
+			}
+
+			// Update speed based on flee direction and limit it
+			ag.speed.X += fleeVector.X
+			ag.speed.Y += fleeVector.Y
+			ag.limitSpeed(float64(3)) // Limit the sardine's speed to the maximum value
+
+			// Update position
+			ag.coord.X += ag.speed.X
+			ag.coord.Y += ag.speed.Y
+
+			// Update orientation based on flee direction
+			ag.orientation = math.Atan2(ag.speed.Y, ag.speed.X)
+
 			ag.WrapEdges()
 		} else {
-			log.Println("Aucune perception disponible.")
+			log.Println("No predators detected.")
 		}
 	}
 }
@@ -364,7 +382,7 @@ func (ag *Barracuda) Percept(env *Environment) {
 			newX := ag.coord.X + float64(dx)
 			newY := ag.coord.Y + float64(dy)
 
-			if newX >= 0 && newX < env.x && newY >= 0 && newY < env.y {
+			if newX >= 0 && newX < env.X() && newY >= 0 && newY < env.Y() {
 				ag.percept = append(ag.percept, Coord{X: newX, Y: newY})
 			}
 		}
@@ -372,14 +390,12 @@ func (ag *Barracuda) Percept(env *Environment) {
 }
 
 func (ag *Barracuda) Deliberate() {
-	ag.env.RLock()
-	defer ag.env.RUnlock()
 	fmt.Printf("%v", ag.predationCount)
 
 	log.Printf("Prédator count: %v", ag.predationCount)
 	log.Printf("Move count: %v", ag.moveCount)
 
-	if ag.prey {
+	if ag.prey && verifPrey(ag) {
 		ag.decision = Predate
 		ag.predationCount = ag.predationCount - 1
 	} else {
@@ -406,6 +422,17 @@ func (ag *Barracuda) Deliberate() {
 	}
 }
 
+func verifPrey(ag *Barracuda) bool {
+	boolean := false
+	agentList := ag.env.Agents()
+	for _, agent := range agentList {
+		if ag.target.AgentID() == agent.AgentID() {
+			boolean = true
+		}
+	}
+	return boolean
+}
+
 func (ag *Barracuda) Act(env *Environment) {
 	switch ag.decision {
 	case Noop:
@@ -413,7 +440,6 @@ func (ag *Barracuda) Act(env *Environment) {
 
 	case Move:
 
-		ag.lastCoord = Coord{X: ag.coord.X, Y: ag.coord.Y}
 		ag.coord.X += ag.currentDirection.X
 		ag.coord.Y += ag.currentDirection.Y
 
@@ -495,12 +521,12 @@ func (ag *Barracuda) stayInBorders() {
 		ag.coord.Y = 0
 		ag.moveCount = 0
 	}
-	if ag.coord.X > ag.env.x {
-		ag.coord.X = ag.env.x
+	if ag.coord.X > ag.env.X() {
+		ag.coord.X = ag.env.X()
 		ag.moveCount = 0
 	}
-	if ag.coord.Y > ag.env.y {
-		ag.coord.Y = ag.env.y
+	if ag.coord.Y > ag.env.Y() {
+		ag.coord.Y = ag.env.Y()
 		ag.moveCount = 0
 	}
 }
