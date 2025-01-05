@@ -25,13 +25,11 @@ type Agent interface {
 type Action int64
 
 const (
-	Noop          = 0
-	Talk          = 1
-	Move          = 2
-	Predate       = 3
-	Flee          = 4
-	Catch         = 5
-	smoothingSize = 5
+	Noop    = 0
+	Move    = 2
+	Predate = 3
+	Flee    = 4
+	Catch   = 5
 )
 
 type Coord struct {
@@ -261,7 +259,6 @@ func (ag *Sardine) Act(env *Environment) {
 				}
 			}
 
-			// Normalize fleeVector to get direction
 			fleeMagnitude := math.Sqrt(fleeVector.X*fleeVector.X + fleeVector.Y*fleeVector.Y)
 			if fleeMagnitude > 0 {
 				fleeVector.X /= fleeMagnitude
@@ -282,7 +279,7 @@ func (ag *Sardine) Act(env *Environment) {
 
 			ag.WrapEdges()
 		} else {
-			log.Println("No predators detected.")
+			log.Println("Aucune perception disponible.")
 		}
 	}
 }
@@ -292,7 +289,6 @@ type Barracuda struct {
 	decision         Action
 	coord            Coord
 	target           *Sardine
-	percept          []Coord
 	speed            int
 	hunger           int
 	energy           int
@@ -314,7 +310,6 @@ func NewBarracuda(id string, env *Environment, x, y float64) *Barracuda {
 		decision:       Noop,
 		coord:          Coord{X: float64(rand.Intn(int(x))), Y: float64(rand.Intn(int(y)))},
 		target:         nil,
-		percept:        []Coord{},
 		speed:          2,
 		hunger:         1,
 		energy:         2,
@@ -373,20 +368,7 @@ func (ag *Barracuda) Percept(env *Environment) {
 			}
 		}
 	}
-	MoveRange := 1
-	for dx := -MoveRange; dx <= MoveRange; dx++ {
-		for dy := -MoveRange; dy <= MoveRange; dy++ {
-			if dx == 0 && dy == 0 {
-				continue
-			}
-			newX := ag.coord.X + float64(dx)
-			newY := ag.coord.Y + float64(dy)
 
-			if newX >= 0 && newX < env.X() && newY >= 0 && newY < env.Y() {
-				ag.percept = append(ag.percept, Coord{X: newX, Y: newY})
-			}
-		}
-	}
 }
 
 func (ag *Barracuda) Deliberate() {
@@ -478,7 +460,7 @@ func (ag *Barracuda) calculateSteeringForce(target Coord) Coord {
 
 	distance := EuclideanDistance(ag.coord.X, ag.coord.Y, target.X, target.Y)
 
-	magnitude := math.Min(float64(ag.speed), distance) // Limiter à la speed max
+	magnitude := math.Min(float64(ag.speed), distance) // Limiter max speed
 	if distance > 0 {
 		desired.X = (desired.X / distance) * magnitude
 		desired.Y = (desired.Y / distance) * magnitude
