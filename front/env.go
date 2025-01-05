@@ -61,7 +61,7 @@ func NewGame(simu *back.Simu, x, y float64) *Game {
 	if err != nil {
 		log.Fatal(err)
 	}
-	g.BarracudaImage, _, err = ebitenutil.NewImageFromFile("temp/requin-mignon-dans-style-pixel-art_475147-1313.png")
+	g.BarracudaImage, _, err = ebitenutil.NewImageFromFile("temp/shark_specie2.png")
 	if err != nil {
 		log.Fatal(err)
 	}
