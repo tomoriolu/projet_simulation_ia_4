@@ -8,7 +8,8 @@ import (
 )
 
 const (
-	SECURITYD = 200
+	SECURITYD = 10
+	OrientationDist = 150
 )
 
 // écarts de normalizations & min/max, peut-être à revoir pour converger plus vite?
@@ -88,6 +89,12 @@ func (ag *Sardine) update(env *Environment) {
 
 			averagePosition.X += other.coord.X
 			averagePosition.Y += other.coord.Y
+
+			if ag.Distance(other) < OrientationDist {
+
+				averagePosition.X += other.coord.X
+				averagePosition.Y += other.coord.Y
+			}
 
 			if ag.Distance(other) < SECURITYD {
 
