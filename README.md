@@ -109,8 +109,7 @@ Affiche l’état visuel de la simulation :
 
 1. Compilez et lancez la simulation :
    ```bash
-   cd temp
-   go run main.go
+   go run ./temp/main.go
    ```
 
 2. La simulation s’ouvrira dans une fenêtre graphique. Observez l’écosystème marin en action !
