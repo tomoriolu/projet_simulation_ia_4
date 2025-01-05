@@ -5,6 +5,8 @@ import (
 	"image/color"
 	"log"
 
+	"math"
+
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
@@ -102,19 +104,18 @@ func (g *Game) Update() error {
 	}
 
 	g.Simu.Step()
-
 	return nil
 }
 
 func (g *Game) Draw(screen *ebiten.Image) {
-	// Draw the background
 	screen.DrawImage(g.BackgroundImage, nil)
 
 	cellSizeX := float64(screenWidth) / float64(g.y)
 	cellSizeY := float64(screenHeight) / float64(g.x)
+
 	scaleFactor := 0.2
 
-	// Draw all agents
+	//on itère sur les agents
 	for _, agent := range g.Simu.Env().Agents() {
 		coord := agent.Coord()
 		x := float64(coord.X) * cellSizeX //  position horizontal
@@ -135,8 +136,13 @@ func (g *Game) Draw(screen *ebiten.Image) {
 			}
 		case 2:
 			img = g.BarracudaImage
+
 		case 3:
 			img = g.PecheurImage
+			color := color.RGBA{R: 255, G: 0, B: 0, A: 255}
+			DrawCircleOutline(screen, x, y, back.FishRad, color)
+			ebitenutil.DrawCircle(screen, x, y, back.FishRad, image.Opaque)
+
 		}
 
 		w, h := img.Size()
@@ -250,4 +256,21 @@ func AverageSardineAttribute(getAttribute func(s *back.Sardine) float64) float64
 		sum += getAttribute(&back.SetSardines[i])
 	}
 	return sum / float64(len(back.SetSardines))
+}
+
+func DrawCircleOutline(screen *ebiten.Image, cx, cy, radius float64, col color.Color) {
+	const segments = 100 // Nombre de segments pour approximer le cercle
+	angleStep := 2 * math.Pi / segments
+
+	for i := 0; i < segments; i++ {
+		theta1 := float64(i) * angleStep
+		theta2 := float64(i+1) * angleStep
+
+		x1 := cx + radius*math.Cos(theta1)
+		y1 := cy + radius*math.Sin(theta1)
+		x2 := cx + radius*math.Cos(theta2)
+		y2 := cy + radius*math.Sin(theta2)
+
+		ebitenutil.DrawLine(screen, x1, y1, x2, y2, col)
+	}
 }
