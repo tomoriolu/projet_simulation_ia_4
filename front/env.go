@@ -1,11 +1,14 @@
 package front
 
 import (
+	"image"
+	"image/color"
+	"log"
+	"math"
+
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"gitlab.utc.fr/jtchuend/projetsimulationia04/back"
-	"image"
-	"log"
 )
 
 const (
@@ -30,20 +33,20 @@ func NewGame(simu *back.Simu, x, y float64) *Game {
 	}
 
 	var err error
-	g.BackgroundImage, _, err = ebitenutil.NewImageFromFile("front/images/background/background_test.PNG")
+	g.BackgroundImage, _, err = ebitenutil.NewImageFromFile("background_test.PNG")
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	g.SardineImage, _, err = ebitenutil.NewImageFromFile("front/images/agents/sardine_species1.png")
+	g.SardineImage, _, err = ebitenutil.NewImageFromFile("sardine_species1.png")
 	if err != nil {
 		log.Fatal(err)
 	}
-	g.BarracudaImage, _, err = ebitenutil.NewImageFromFile("front/images/agents/barracuda_species2.png")
+	g.BarracudaImage, _, err = ebitenutil.NewImageFromFile("barracuda_species2.png")
 	if err != nil {
 		log.Fatal(err)
 	}
-	g.PecheurImage, _, err = ebitenutil.NewImageFromFile("front/images/canneApeche.png")
+	g.PecheurImage, _, err = ebitenutil.NewImageFromFile("canneApeche.png")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -80,15 +83,15 @@ func (g *Game) Draw(screen *ebiten.Image) {
 			coord = agent.Coord()
 
 			//pour voir les zones de Boid des sardines
-			if sardine, ok := agent.(*back.Sardine); ok {
-				boidCircleSize := sardine.BoidVision()
-				radius := boidCircleSize
-				ebitenutil.DrawCircle(screen, x, y, radius, image.Opaque)
-			}
-			/*back.DebugPointsList = append(back.DebugPointsList, back.DebugPoints{
-				Coord: back.Coord{X: coord.X, Y: coord.Y},
-				Color: color.RGBA{R: 252, G: 3, B: 65, A: 125},
-			})*/
+		//	if sardine, ok := agent.(*back.Sardine); ok {
+		//		boidCircleSize := sardine.BoidVision()
+		//		radius := boidCircleSize
+		//		ebitenutil.DrawCircle(screen, x, y, radius, image.Opaque)
+		//	}
+		/*back.DebugPointsList = append(back.DebugPointsList, back.DebugPoints{
+			Coord: back.Coord{X: coord.X, Y: coord.Y},
+			Color: color.RGBA{R: 252, G: 3, B: 65, A: 125},
+		})*/
 		case 2:
 			img = g.BarracudaImage
 			/*			back.DebugPointsList = append(back.DebugPointsList, back.DebugPoints{
@@ -99,6 +102,10 @@ func (g *Game) Draw(screen *ebiten.Image) {
 
 		case 3:
 			img = g.PecheurImage
+			color := color.RGBA{R: 255, G: 0, B: 0, A: 255}
+			DrawCircleOutline(screen, x, y, back.FishRad, color)
+			ebitenutil.DrawCircle(screen, x, y, back.FishRad, image.Opaque)
+
 		}
 
 		w, h := img.Size()
@@ -133,5 +140,22 @@ func DrawDebugPoints(screen *ebiten.Image, points []back.DebugPoints, cellSizeX 
 			4,
 			point.Color,
 		)
+	}
+}
+
+func DrawCircleOutline(screen *ebiten.Image, cx, cy, radius float64, col color.Color) {
+	const segments = 100 // Nombre de segments pour approximer le cercle
+	angleStep := 2 * math.Pi / segments
+
+	for i := 0; i < segments; i++ {
+		theta1 := float64(i) * angleStep
+		theta2 := float64(i+1) * angleStep
+
+		x1 := cx + radius*math.Cos(theta1)
+		y1 := cy + radius*math.Sin(theta1)
+		x2 := cx + radius*math.Cos(theta2)
+		y2 := cy + radius*math.Sin(theta2)
+
+		ebitenutil.DrawLine(screen, x1, y1, x2, y2, col)
 	}
 }
