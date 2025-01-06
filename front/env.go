@@ -243,7 +243,7 @@ func (g *Game) updateGraph() {
 
 	// taille finale du graph, peut-être rendre modulable dans la durée de la simu?
 	p.X.Min = 0
-	p.X.Max = 100000
+	p.X.Max = 10000
 	p.Y.Min = 37
 	p.Y.Max = 70
 

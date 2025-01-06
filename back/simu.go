@@ -42,26 +42,6 @@ func NewSimulation(agentCount []int, x float64, y float64, maxDuration time.Dura
 	return
 }
 
-func sardineFirstGeneration(agentCount []int, x float64, y float64, simu *Simu) {
-
-	meanEnergy, stddevEnergy := 40, 10
-
-	meanVision, stddevVision := 40.0, 2.0
-
-	meanBaseSpeed, stddevBaseSpeed := 65.0, 2.0
-
-	for i := 0; i < agentCount[0]; i++ {
-		energy := int(randomGaussian(float64(meanEnergy), float64(stddevEnergy)))
-		vision := randomGaussian(meanVision, stddevVision)
-		baseSpeed := randomGaussian(meanBaseSpeed, stddevBaseSpeed)
-
-		id := fmt.Sprintf("Sardine #%d", i)
-		ag := NewSardine(id, &simu.env, float64(rand.Intn(int(x))), float64(rand.Intn(int(y))), energy, vision, baseSpeed)
-		simu.env.AddAgent(ag)
-		simu.agents = append(simu.agents, ag)
-	}
-}
-
 func (simu *Simu) Start() {
 	log.Printf("Démarrage de la simulation avec %d agents", len(simu.agents))
 
@@ -96,6 +76,26 @@ func (simu *Simu) Log() {
 
 func (simu *Simu) Env() *Environment {
 	return &simu.env
+}
+
+func sardineFirstGeneration(agentCount []int, x float64, y float64, simu *Simu) {
+
+	meanEnergy, stddevEnergy := 40, 10
+
+	meanVision, stddevVision := 40.0, 2.0
+
+	meanBaseSpeed, stddevBaseSpeed := 65.0, 2.0
+
+	for i := 0; i < agentCount[0]; i++ {
+		energy := int(randomGaussian(float64(meanEnergy), float64(stddevEnergy)))
+		vision := randomGaussian(meanVision, stddevVision)
+		baseSpeed := randomGaussian(meanBaseSpeed, stddevBaseSpeed)
+
+		id := fmt.Sprintf("Sardine #%d", i)
+		ag := NewSardine(id, &simu.env, float64(rand.Intn(int(x))), float64(rand.Intn(int(y))), energy, vision, baseSpeed)
+		simu.env.AddAgent(ag)
+		simu.agents = append(simu.agents, ag)
+	}
 }
 
 func randomGaussian(mean, stddev float64) float64 {
