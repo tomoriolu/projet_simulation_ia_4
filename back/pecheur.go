@@ -109,7 +109,7 @@ func (ag *Pecheur) Start() {
 	}()
 }
 
-const FishRad = 17
+const FishRad = 12
 
 func (ag *Pecheur) Act(env *Environment) {
 	if ag.decision == Noop {

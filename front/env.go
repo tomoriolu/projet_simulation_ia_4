@@ -20,7 +20,7 @@ import (
 
 const (
 	screenWidth  = 1620
-	screenHeight = 1080
+	screenHeight = 1000
 )
 
 type Game struct {
@@ -129,10 +129,13 @@ func (g *Game) Draw(screen *ebiten.Image) {
 			coord = agent.Coord()
 
 			//pour voir les zones de Boid des sardines
+
 			/*			if sardine, ok := agent.(*back.Sardine); ok {
-						boidCircleSize := sardine.BoidVision()
-						radius := boidCircleSize
-						ebitenutil.DrawCircle(screen, x, y, radius, image.Opaque)
+						if sardine.Predator == true {
+							boidCircleSize := sardine.BoidVision()
+							radius := boidCircleSize
+							ebitenutil.DrawCircle(screen, x, y, radius, image.Opaque)
+						}
 					}*/
 		case 2:
 			img = g.BarracudaImage
@@ -230,9 +233,9 @@ func (g *Game) updateGraph() {
 
 	// taille finale du graph, peut-être rendre modulable dans la durée de la simu?
 	p.X.Min = 0
-	p.X.Max = 10000
-	p.Y.Min = 30
-	p.Y.Max = 120
+	p.X.Max = 100000
+	p.Y.Min = 37
+	p.Y.Max = 70
 
 	// dimensions de l'affichage
 	width := 1050

@@ -112,16 +112,16 @@ func (ag *Sardine) update(env *Environment) {
 		averagePosition.Y /= float64(numN)
 		averageSeparation.Y /= float64(numN)
 
-		ag.speed.X += averageVelocity.X*0.02 + (averagePosition.X-ag.coord.X)*0.08 - averageSeparation.X*0.01
-		ag.speed.Y += averageVelocity.Y*0.02 + (averagePosition.Y-ag.coord.Y)*0.08 - averageSeparation.Y*0.01
+		ag.speed.X += averageVelocity.X*0.035 + (averagePosition.X-ag.coord.X)*0.12 - averageSeparation.X*0.03
+		ag.speed.Y += averageVelocity.Y*0.035 + (averagePosition.Y-ag.coord.Y)*0.12 - averageSeparation.Y*0.03
 
 		//attraction toward center
 		centerDiffX := (150) - ag.coord.X
 		centerDiffY := (100) - ag.coord.Y
 
-		ag.speed.X += centerDiffX * centerAttraction
-		ag.speed.Y += centerDiffY * centerAttraction
-		ag.limitSpeed(float64(8))
+		ag.centralPullingBoid(centerDiffX, centerDiffY)
+
+		ag.limitSpeed(float64(6))
 
 		ax := ag.speed.X
 		ay := ag.speed.Y
@@ -143,16 +143,39 @@ func (ag *Sardine) update(env *Environment) {
 	}
 }
 
+func (ag *Sardine) centralPullingBoid(centerDiffX float64, centerDiffY float64) {
+	distToCenter := math.Sqrt(centerDiffX*centerDiffX + centerDiffY*centerDiffY)
+	if distToCenter > 0 {
+		power := 1.2 // exponentielle de l'attirance, à doser autour de 1.2 1.3
+		pull := math.Pow(distToCenter, power) * centerAttraction
+
+		dirX := centerDiffX / distToCenter
+		dirY := centerDiffY / distToCenter
+
+		ag.speed.X += dirX * pull
+		ag.speed.Y += dirY * pull
+	}
+}
+
 // Reproduce gère la reproduction des sardines
 // mettre à jour génération=0 quand il y'a reproduction afin d'afficher le petit (sardine)
 func (ag *Sardine) Reproduce() *Sardine {
+
 	now := time.Now()
-	reproductionCooldown := 25 * time.Second // Cooldown de reproduction
+	reproductionCooldown := 10 * time.Second // Cooldown de reproduction
+
+	if len(SetSardines) >= 150 {
+		return nil
+	}
+
+	if now.Sub(ag.lastReproductionTime) < reproductionCooldown {
+		return nil
+	}
 
 	for _, agent := range ag.env.Agents() {
 		if otherSardine, ok := agent.(*Sardine); ok && otherSardine != ag {
 			// si les deux sardines sont assez proches et pas en cooldown de reproduction
-			if EuclideanDistance(ag.coord.X, ag.coord.Y, otherSardine.coord.X, otherSardine.coord.Y) < 6 &&
+			if EuclideanDistance(ag.coord.X, ag.coord.Y, otherSardine.coord.X, otherSardine.coord.Y) < 9 &&
 				now.Sub(ag.lastReproductionTime) > reproductionCooldown &&
 				now.Sub(otherSardine.lastReproductionTime) > reproductionCooldown {
 

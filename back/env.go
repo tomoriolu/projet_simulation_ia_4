@@ -1,7 +1,6 @@
 package back
 
 import (
-	"image/color"
 	"sync"
 )
 
@@ -45,26 +44,15 @@ func (env *Environment) kill(predator Barracuda, prey Sardine) error {
 		predator.Coord().X, predator.Coord().Y,
 		prey.coord.X, prey.coord.Y,
 	)
-	DebugPointsList = nil
-
-	DebugPointsList = append(DebugPointsList, DebugPoints{
-		Coord: Coord{X: predator.coord.X, Y: predator.coord.Y},
-		Color: color.RGBA{R: 252, G: 3, B: 65, A: 125},
-	})
-	DebugPointsList = append(DebugPointsList, DebugPoints{
-		Coord: Coord{X: prey.coord.X, Y: prey.coord.Y},
-		Color: color.RGBA{R: 2, G: 244, B: 65, A: 125},
-	})
 
 	if predator.target == nil {
 		predator.prey = false
+		return nil
 	}
+
 	if dist < killRadius {
 		if &prey != nil {
 			env.RemoveAgent(predator.target)
-			predator.target = nil
-			predator.prey = false
-			predator.predationCount = 0
 		}
 		predator.target = nil
 		predator.prey = false

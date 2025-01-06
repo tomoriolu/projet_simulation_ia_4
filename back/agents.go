@@ -67,7 +67,7 @@ type Sardine struct {
 	orientation          float64
 	lastCoord            Coord
 	done                 chan struct{}
-	predator             bool
+	Predator             bool
 	predatorsCoords      []Coord
 	speed                Vector
 	sprint               bool
@@ -87,14 +87,14 @@ func NewSardine(id string, env *Environment, x float64, y float64, energy int, v
 		percept:              []Coord{},
 		energyMax:            energy,
 		energy:               energy,
-		boidvision:           80,
+		boidvision:           75,
 		vision:               vision,
 		env:                  env,
 		species:              1,
 		orientation:          0,
 		lastCoord:            Coord{0, 0},
 		done:                 make(chan struct{}),
-		predator:             false,
+		Predator:             false,
 		predatorsCoords:      []Coord{},
 		speed:                Vector{X: rand.Float64()*2 - 1, Y: rand.Float64()*2 - 1},
 		sprint:               false,
@@ -176,14 +176,14 @@ func (ag *Sardine) Stop() {
 
 func (ag *Sardine) Percept(env *Environment) {
 	ag.percept = nil
-	ag.predator = false
+	ag.Predator = false
 	ag.predatorsCoords = nil
 
 	for _, other := range env.Agents() {
 		if other.Species() == 2 {
 			dist := EuclideanDistance(ag.coord.X, ag.coord.Y, other.Coord().X, other.Coord().Y)
 			if dist <= ag.vision {
-				ag.predator = true
+				ag.Predator = true
 				ag.predatorsCoords = append(ag.predatorsCoords, other.Coord())
 			}
 		}
@@ -206,7 +206,7 @@ func (ag *Sardine) Percept(env *Environment) {
 }
 
 func (ag *Sardine) Deliberate() {
-	if ag.predator {
+	if ag.Predator {
 		ag.decision = Flee
 	} else {
 		ag.decision = Move
@@ -216,11 +216,10 @@ func (ag *Sardine) Deliberate() {
 func (ag *Sardine) Act(env *Environment) {
 	switch ag.decision {
 	case Move:
-
 		if ag.energy < ag.energyMax {
 			ag.energy++
 		}
-		ag.sprint = true
+		ag.sprint = false
 
 		ag.lastCoord = ag.coord
 		ag.update(env)
