@@ -44,9 +44,9 @@ func NewSimulation(agentCount []int, x float64, y float64, maxDuration time.Dura
 
 func sardineFirstGeneration(agentCount []int, x float64, y float64, simu *Simu) {
 
-	meanVision, stddevVision := 40.0, 2.0
-
 	meanEnergy, stddevEnergy := 40, 10
+
+	meanVision, stddevVision := 40.0, 2.0
 
 	meanBaseSpeed, stddevBaseSpeed := 65.0, 2.0
 

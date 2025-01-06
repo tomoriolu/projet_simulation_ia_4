@@ -19,8 +19,8 @@ const (
 	visionMutationFactor    = 0.07 // ±7% mutation
 	baseSpeedMutationFactor = 0.07 // ±7% mutation
 
-	minEnergy, maxEnergy       = 50, 150
-	minVision, maxVision       = 35.0, 45.0
+	minVision, maxVision       = 30.0, 50.0
+	minEnergy, maxEnergy       = 40, 60
 	minBaseSpeed, maxBaseSpeed = 55.0, 80.0
 )
 

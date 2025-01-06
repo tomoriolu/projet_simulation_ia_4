@@ -1,9 +1,11 @@
 package front
 
 import (
+	"fmt"
 	"image"
 	"image/color"
 	"log"
+	"time"
 
 	"math"
 
@@ -17,6 +19,8 @@ import (
 	"gonum.org/v1/plot/vg/draw"
 	"gonum.org/v1/plot/vg/vgimg"
 )
+
+var lastUpdateTime time.Time
 
 const (
 	screenWidth  = 1620
@@ -61,7 +65,7 @@ func NewGame(simu *back.Simu, x, y float64) *Game {
 	if err != nil {
 		log.Fatal(err)
 	}
-	g.BarracudaImage, _, err = ebitenutil.NewImageFromFile("temp/shark_specie2.png")
+	g.BarracudaImage, _, err = ebitenutil.NewImageFromFile("front/images/agents/barracuda_species2.png")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -103,6 +107,12 @@ func (g *Game) Update() error {
 		g.updateGraph()
 	}
 
+	now := time.Now()
+	if !lastUpdateTime.IsZero() {
+		fmt.Printf("Time since last update: %v\n", now.Sub(lastUpdateTime))
+	}
+	lastUpdateTime = now
+
 	g.Simu.Step()
 	return nil
 }
@@ -113,7 +123,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	cellSizeX := float64(screenWidth) / float64(g.y)
 	cellSizeY := float64(screenHeight) / float64(g.x)
 
-	scaleFactor := 0.2
+	scaleFactor := 0.22
 
 	//on itère sur les agents
 	for _, agent := range g.Simu.Env().Agents() {
@@ -161,7 +171,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 		DrawDebugPoints(screen, back.DebugPointsList, cellSizeX, cellSizeY)
 	}
 
-	ebitenutil.DebugPrint(screen, "Press 'G' to toggle 3-line graphs")
+	ebitenutil.DebugPrint(screen, "Press 'G' to toggle genetic graphs")
 
 	// si le boolean d'affichage est actif on affiche le graph
 	if g.showGraphs {

@@ -414,36 +414,55 @@ func verifPrey(ag *Barracuda) bool {
 	return boolean
 }
 
+const maxTurnRate = 0.2
+
 func (ag *Barracuda) Act(env *Environment) {
 	switch ag.decision {
 	case Noop:
 		return
 
 	case Move:
-
+		ag.updateOrientation()
 		ag.coord.X += ag.currentDirection.X
 		ag.coord.Y += ag.currentDirection.Y
-
-		// Forcer à rester dans l'environnement
 		ag.stayInBorders()
 
-		// Mettre à jour l'orientation selon la direction courante
-		ag.updateOrientation()
-
 	case Predate:
-		ag.lastCoord = Coord{X: ag.coord.X, Y: ag.coord.Y}
+		dx := ag.target.coord.X - ag.coord.X
+		dy := ag.target.coord.Y - ag.coord.Y
+		angleToTarget := math.Atan2(dy, dx)
 
-		steering := ag.calculateSteeringForce(ag.target.coord)
-		ag.updatePosition(steering)
-		ag.updateOrientation()
+		ag.orientation = clampAngleChange(ag.orientation, angleToTarget, maxTurnRate)
 
-		//l'erreur de panic devrait sûrement être gérée ici
-		env.kill(*ag, *ag.target) // e.g., remove sardine if in kill radius
-		ag.prey = false           // Arrête l'état de prédation
+		ag.lastCoord = ag.coord
+		speedX := math.Cos(ag.orientation) * float64(ag.speed)
+		speedY := math.Sin(ag.orientation) * float64(ag.speed)
+		ag.coord.X += speedX
+		ag.coord.Y += speedY
+
+		ag.stayInBorders()
+
+		env.kill(*ag, *ag.target)
+
 		ag.decision = Move
 	}
 }
-
+func clampAngleChange(current, target float64, maxDelta float64) float64 {
+	diff := target - current
+	for diff > math.Pi {
+		diff -= 2 * math.Pi
+	}
+	for diff < -math.Pi {
+		diff += 2 * math.Pi
+	}
+	// on limite les changement d'angle pour résoudre les barracudas épiléptiques...
+	if diff > maxDelta {
+		diff = maxDelta
+	} else if diff < -maxDelta {
+		diff = -maxDelta
+	}
+	return current + diff
+}
 func (ag *Barracuda) updateOrientation() {
 	dy := ag.coord.Y - ag.lastCoord.Y
 	dx := ag.coord.X - ag.lastCoord.X
