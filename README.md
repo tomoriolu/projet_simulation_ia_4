@@ -103,18 +103,16 @@ Affiche l’état visuel de la simulation :
    go mod tidy
    ```
 
-3. Vérifiez que les fichiers image requis sont présents dans le répertoire `assets/`.
-
----
 
 ## ▶️ Utilisation
 
-1. Compilez et lancez la simulation :
+1. Compilez et lancez la simulation depuis la racine du projet:
    ```bash
-   go run ./main/main.go
+   go run ./main.go
    ```
 
 2. La simulation s’ouvrira dans une fenêtre graphique. Observez l’écosystème marin en action !
+3. Appuyez sur 'g' pour voir le graphique des données génétiques des sardines
 
 ---
 
@@ -129,10 +127,6 @@ Modifiez les paramètres de la simulation dans **`main.go`** :
   ```go
   simu := back.NewSimulation([]int{20, 3, 1}, rows, cols, maxDuration)
   // Sardines : 20, Barracudas : 3, Pêcheurs : 1
-  ```
-- **Durée maximale de la simulation** :
-  ```go
-  maxDuration := 1600 * time.Second
   ```
 
 ---
