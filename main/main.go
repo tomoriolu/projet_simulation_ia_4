@@ -5,7 +5,6 @@ import (
 	"gitlab.utc.fr/jtchuend/projetsimulationia04/back"
 	"gitlab.utc.fr/jtchuend/projetsimulationia04/front"
 	"log"
-	"time"
 )
 
 /*
@@ -19,10 +18,9 @@ Vous pouvez afficher l'évolution génétique (moyenne des statistiques des sard
 */
 func main() {
 	x, y := 300., 200. // taille de la grille de simulation
-	maxDuration := 1600 * time.Second
 
-	//[]int{50, 4, 1} signifiant 50 sardines, 4 barracudas et un pécheur à l'initialisation
-	simu := back.NewSimulation([]int{50, 4, 1}, x, y, maxDuration)
+	//[]int{50, 4, 1} signifiant 50 sardines, 4 barracudas et un pécheur à l'initialisation et une durée de 1000000s
+	simu := back.NewSimulation([]int{50, 4, 1}, x, y, 1000000)
 	simu.Start()
 
 	g := front.NewGame(simu, x, y)
