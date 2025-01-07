@@ -1,19 +1,24 @@
 package back
 
 import (
-	"gitlab.utc.fr/jtchuend/projetsimulationia04/back/agents"
+	"math"
 	"sync"
 )
 
 type Environment struct {
 	sync.RWMutex
-	ags        []agents.Agent
+	ags        []Agent
 	agentCount int
 	x          float64
 	y          float64
 }
 
-func NewEnvironment(ags []agents.Agent, x, y float64) *Environment {
+type Coord struct {
+	X float64
+	Y float64
+}
+
+func NewEnvironment(ags []Agent, x, y float64) *Environment {
 	return &Environment{
 		ags:        ags,
 		agentCount: len(ags),
@@ -23,10 +28,10 @@ func NewEnvironment(ags []agents.Agent, x, y float64) *Environment {
 }
 
 // Agents getter des agents de l'environment
-func (env *Environment) Agents() []agents.Agent {
+func (env *Environment) Agents() []Agent {
 	env.RLock()
 	defer env.RUnlock()
-	copyOfAgents := make([]agents.Agent, len(env.ags))
+	copyOfAgents := make([]Agent, len(env.ags))
 	copy(copyOfAgents, env.ags)
 	return copyOfAgents
 }
@@ -45,7 +50,7 @@ func (env *Environment) Y() float64 {
 	return env.y
 }
 
-func (env *Environment) AddAgent(agt agents.Agent) {
+func (env *Environment) AddAgent(agt Agent) {
 	env.Lock()
 	defer env.Unlock()
 	env.ags = append(env.ags, agt)
@@ -53,13 +58,13 @@ func (env *Environment) AddAgent(agt agents.Agent) {
 }
 
 // TODO A UTILISER DANS LE PERCEPT DES AGENTS
-func (env *Environment) getNearPercepts(agt agents.Agent, radius float64) []agents.Agent {
+func (env *Environment) GetNearPercepts(agt Agent, radius float64) []Agent {
 	env.RLock()
 	defer env.RUnlock()
 
-	var nearAgents []agents.Agent
+	var nearAgents []Agent
 	for _, agent := range env.Agents() {
-		if agents.EuclideanDistance(agent.Coord().X, agent.Coord().Y, agt.Coord().X, agt.Coord().Y) < radius {
+		if EuclideanDistance(agent.Coord().X, agent.Coord().Y, agt.Coord().X, agt.Coord().Y) < radius {
 			nearAgents = append(nearAgents, agent)
 		}
 	}
@@ -67,8 +72,8 @@ func (env *Environment) getNearPercepts(agt agents.Agent, radius float64) []agen
 	return nearAgents
 }
 
-func (env *Environment) BarracudaKill(predator agents.Barracuda, prey agents.Sardine) error {
-	dist := agents.EuclideanDistance(
+func (env *Environment) BarracudaKill(predator Barracuda, prey Sardine) error {
+	dist := EuclideanDistance(
 		predator.Coord().X, predator.Coord().Y,
 		prey.Coord().X, prey.Coord().Y,
 	)
@@ -90,13 +95,13 @@ func (env *Environment) BarracudaKill(predator agents.Barracuda, prey agents.Sar
 	return nil
 }
 
-func (env *Environment) RemoveAgent(agt agents.Agent) {
+func (env *Environment) RemoveAgent(agt Agent) {
 	env.Lock()
 	defer env.Unlock()
 
 	agt.Stop()
 
-	var newAgents []agents.Agent
+	var newAgents []Agent
 	for _, agent := range env.ags {
 		if agent.AgentID() != agt.AgentID() {
 			newAgents = append(newAgents, agent)
@@ -104,15 +109,22 @@ func (env *Environment) RemoveAgent(agt agents.Agent) {
 	}
 
 	if agt.Species() == 1 {
-		var newSetSardines []agents.Sardine
-		for _, agent := range agents.SetSardines {
+		var newSetSardines []Sardine
+		for _, agent := range SetSardines {
 			if agent.AgentID() != agt.AgentID() {
 				newSetSardines = append(newSetSardines, agent)
 			}
 		}
-		agents.SetSardines = newSetSardines
+		SetSardines = newSetSardines
 	}
 
 	env.ags = newAgents
 	env.agentCount = len(newAgents)
+}
+
+// EuclideanDistance distances entre deux coords
+func EuclideanDistance(x1, y1, x2, y2 float64) float64 {
+	dx := x2 - x1
+	dy := y2 - y1
+	return math.Sqrt(dx*dx + dy*dy)
 }

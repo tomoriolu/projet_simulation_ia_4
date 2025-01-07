@@ -1,8 +1,7 @@
-package agents
+package back
 
 import (
 	"fmt"
-	"gitlab.utc.fr/jtchuend/projetsimulationia04/back"
 	"log"
 	"math"
 	"math/rand"
@@ -19,14 +18,14 @@ type Pecheur struct {
 	percept     []Coord
 	capacite    int
 	patience    int
-	env         *back.Environment
+	env         *Environment
 	species     int
 	orientation float64
 }
 
 var SetPecheurs []Pecheur
 
-func NewPecheur(id string, env *back.Environment, x float64, y float64, cap int, pat int) *Pecheur {
+func NewPecheur(id string, env *Environment, x float64, y float64, cap int, pat int) *Pecheur {
 	if cap > 10 || cap < 0 || pat > 10 || pat < 0 {
 		_ = fmt.Errorf("capacité pecheur non valide")
 		return &Pecheur{}
@@ -71,7 +70,7 @@ func (ag *Pecheur) Stop() {
 	//unimplemented
 }
 
-func (ag *Pecheur) Percept(env *back.Environment) {
+func (ag *Pecheur) Percept(env *Environment) {
 	for _, other := range env.Agents() {
 		if other.AgentID() == ag.id {
 			continue
@@ -112,7 +111,7 @@ func (ag *Pecheur) Start() {
 
 const FishRad = 12
 
-func (ag *Pecheur) Act(env *back.Environment) {
+func (ag *Pecheur) Act(env *Environment) {
 	if ag.decision == Noop {
 		//plus d'env à modifier donc do nothing
 	} else if ag.decision == Move {

@@ -1,8 +1,7 @@
-package agents
+package back
 
 import (
 	"fmt"
-	"gitlab.utc.fr/jtchuend/projetsimulationia04/back"
 	"log"
 	"math"
 	"math/rand"
@@ -16,7 +15,7 @@ type Barracuda struct {
 	Target           *Sardine
 	speed            int
 	vision           float64
-	env              *back.Environment
+	env              *Environment
 	species          int
 	orientation      float64
 	lastCoord        Coord
@@ -26,7 +25,7 @@ type Barracuda struct {
 	currentDirection Coord
 }
 
-func NewBarracuda(id string, env *back.Environment, x, y float64) *Barracuda {
+func NewBarracuda(id string, env *Environment, x, y float64) *Barracuda {
 	IdCount++
 	return &Barracuda{
 		id:             AgentID(id),
@@ -64,7 +63,7 @@ func (ag *Barracuda) Start() {
 	}()
 }
 
-func (ag *Barracuda) Percept(env *back.Environment) {
+func (ag *Barracuda) Percept(env *Environment) {
 
 	if ag.moveCount <= 0 {
 		for _, other := range env.Agents() {
@@ -138,7 +137,7 @@ func verifPrey(ag *Barracuda) bool {
 
 const maxTurnRate = 0.2
 
-func (ag *Barracuda) Act(env *back.Environment) {
+func (ag *Barracuda) Act(env *Environment) {
 	switch ag.decision {
 	case Noop:
 		return
@@ -251,11 +250,4 @@ func (ag *Barracuda) stayInBorders() {
 		ag.coord.Y = ag.env.Y()
 		ag.moveCount = 0
 	}
-}
-
-// EuclideanDistance distances between two sets of coordinates
-func EuclideanDistance(x1, y1, x2, y2 float64) float64 {
-	dx := x2 - x1
-	dy := y2 - y1
-	return math.Sqrt(dx*dx + dy*dy)
 }

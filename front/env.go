@@ -2,18 +2,16 @@ package front
 
 import (
 	"fmt"
-	"gitlab.utc.fr/jtchuend/projetsimulationia04/back/agents"
+	"gitlab.utc.fr/jtchuend/projetsimulationia04/back"
 	"image"
 	"image/color"
 	"log"
-	"time"
-
 	"math"
+	"time"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
-	"gitlab.utc.fr/jtchuend/projetsimulationia04/back"
 	"gonum.org/v1/plot"
 	"gonum.org/v1/plot/plotter"
 	"gonum.org/v1/plot/vg"
@@ -70,7 +68,7 @@ func NewGame(simu *back.Simu, x, y float64) *Game {
 	if err != nil {
 		log.Fatal(err)
 	}
-	g.PecheurImage, _, err = ebitenutil.NewImageFromFile("front/images/canneApeche.png")
+	g.PecheurImage, _, err = ebitenutil.NewImageFromFile("front/images/fishing_road.png")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -86,13 +84,13 @@ func (g *Game) Update() error {
 	// à chaque pas de la simu on recalcule toutes les valeurs et on incrémente l'axe des abscisses
 	g.xAxisValue++
 
-	avgEnergy := AverageSardineAttribute(func(s *agents.Sardine) float64 {
+	avgEnergy := AverageSardineAttribute(func(s *back.Sardine) float64 {
 		return float64(s.EnergyMax())
 	})
-	avgVision := AverageSardineAttribute(func(s *agents.Sardine) float64 {
+	avgVision := AverageSardineAttribute(func(s *back.Sardine) float64 {
 		return s.Vision()
 	})
-	avgBaseSpeed := AverageSardineAttribute(func(s *agents.Sardine) float64 {
+	avgBaseSpeed := AverageSardineAttribute(func(s *back.Sardine) float64 {
 		return s.BaseSpeed()
 	})
 
@@ -118,16 +116,16 @@ func (g *Game) Update() error {
 func (g *Game) Draw(screen *ebiten.Image) {
 	screen.DrawImage(g.BackgroundImage, nil)
 
-	cellSizeX := float64(screenWidth) / float64(g.y)
-	cellSizeY := float64(screenHeight) / float64(g.x)
+	cellSizeX := float64(screenWidth) / g.y
+	cellSizeY := float64(screenHeight) / g.x
 
 	scaleFactor := 0.22
 
 	//on itère sur les agents
 	for _, agent := range g.Simu.Env().Agents() {
 		coord := agent.Coord()
-		x := float64(coord.X) * cellSizeX //  position horizontal
-		y := float64(coord.Y) * cellSizeY //  position vertical
+		x := coord.X * cellSizeX //  position horizontal
+		y := coord.Y * cellSizeY //  position vertical
 
 		//sprite associé à chaque agent
 		var img *ebiten.Image
@@ -151,8 +149,8 @@ func (g *Game) Draw(screen *ebiten.Image) {
 		case 3:
 			img = g.PecheurImage
 			redColor := color.RGBA{R: 255, G: 0, B: 0, A: 255}
-			DrawCircleOutline(screen, x, y, agents.FishRad*4.5, redColor)
-			ebitenutil.DrawCircle(screen, x, y, agents.FishRad*4.5, image.Opaque)
+			DrawCircleOutline(screen, x, y, back.FishRad*4.5, redColor)
+			ebitenutil.DrawCircle(screen, x, y, back.FishRad*4.5, image.Opaque)
 
 		}
 
@@ -166,7 +164,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 		op.GeoM.Translate(x, y)
 		screen.DrawImage(img, op)
 
-		DrawDebugPoints(screen, agents.DebugPointsList, cellSizeX, cellSizeY)
+		DrawDebugPoints(screen, back.DebugPointsList, cellSizeX, cellSizeY)
 	}
 
 	ebitenutil.DebugPrint(screen, "Press 'G' to toggle genetic graphs")
@@ -190,7 +188,7 @@ func (g *Game) Layout(outsideWidth, outsideHeight int) (int, int) {
 }
 
 // fonction de debuggin, affiche l'ensemble des points de la liste DebugPoints présente dans le back
-func DrawDebugPoints(screen *ebiten.Image, points []agents.DebugPoints, cellSizeX float64, cellSizeY float64) {
+func DrawDebugPoints(screen *ebiten.Image, points []back.DebugPoints, cellSizeX float64, cellSizeY float64) {
 	for _, point := range points {
 		ebitenutil.DrawCircle(
 			screen,
@@ -259,15 +257,15 @@ func (g *Game) updateGraph() {
 }
 
 // fonction de calcul de la moyenne des attributs de la pop de sardine pour une fonction getter choisie
-func AverageSardineAttribute(getAttribute func(s *agents.Sardine) float64) float64 {
-	if len(agents.SetSardines) == 0 {
+func AverageSardineAttribute(getAttribute func(s *back.Sardine) float64) float64 {
+	if len(back.SetSardines) == 0 {
 		return 0
 	}
 	var sum float64
-	for i := range agents.SetSardines {
-		sum += getAttribute(&agents.SetSardines[i])
+	for i := range back.SetSardines {
+		sum += getAttribute(&back.SetSardines[i])
 	}
-	return sum / float64(len(agents.SetSardines))
+	return sum / float64(len(back.SetSardines))
 }
 
 func DrawCircleOutline(screen *ebiten.Image, cx, cy, radius float64, col color.Color) {

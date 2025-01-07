@@ -1,7 +1,6 @@
-package agents
+package back
 
 import (
-	"gitlab.utc.fr/jtchuend/projetsimulationia04/back"
 	"image/color"
 	"log"
 	"math"
@@ -12,9 +11,9 @@ import (
 
 type Agent interface {
 	Start()
-	Percept(*back.Environment)
+	Percept(*Environment)
 	Deliberate()
-	Act(*back.Environment)
+	Act(*Environment)
 	Coord() Coord
 	Species() int
 	Orientation() float64
@@ -49,11 +48,6 @@ const (
 	minBaseSpeed, maxBaseSpeed = 55.0, 80.0
 )
 
-type Coord struct {
-	X float64
-	Y float64
-}
-
 type Vector struct {
 	X float64
 	Y float64
@@ -79,7 +73,7 @@ type Sardine struct {
 	energy               int
 	boidvision           float64
 	vision               float64
-	env                  *back.Environment
+	env                  *Environment
 	species              int
 	orientation          float64
 	lastCoord            Coord
@@ -95,7 +89,7 @@ type Sardine struct {
 // SetSardines set de sardines
 var SetSardines []Sardine
 
-func NewSardine(id string, env *back.Environment, x float64, y float64, energy int, vision float64, baseSpeed float64) *Sardine {
+func NewSardine(id string, env *Environment, x float64, y float64, energy int, vision float64, baseSpeed float64) *Sardine {
 	NewS := Sardine{
 		id:                   AgentID(id),
 		decision:             Move,
@@ -191,7 +185,7 @@ func (ag *Sardine) Stop() {
 	}
 }
 
-func (ag *Sardine) Percept(env *back.Environment) {
+func (ag *Sardine) Percept(env *Environment) {
 	ag.percept = nil
 	ag.Predator = false
 	ag.predatorsCoords = nil
@@ -230,7 +224,7 @@ func (ag *Sardine) Deliberate() {
 	}
 }
 
-func (ag *Sardine) Act(env *back.Environment) {
+func (ag *Sardine) Act(env *Environment) {
 	switch ag.decision {
 	case Move:
 		if ag.Energy() < ag.EnergyMax() {
@@ -339,7 +333,7 @@ func (ag *Sardine) limitSpeed(maxspeed float64) {
 	}
 }
 
-func (ag *Sardine) update(env *back.Environment) {
+func (ag *Sardine) update(env *Environment) {
 
 	averageVelocity := Vector{0, 0}
 	averagePosition := Vector{0, 0}
