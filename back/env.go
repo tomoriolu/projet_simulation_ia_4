@@ -26,41 +26,6 @@ func NewEnvironment(ags []Agent, x, y float64) *Environment {
 	}
 }
 
-func (env *Environment) AddAgent(agt Agent) {
-	env.Lock()
-	defer env.Unlock()
-	env.ags = append(env.ags, agt)
-	env.agentCount++
-}
-
-func (env *Environment) kill(predator Barracuda, prey Sardine) error {
-	//fmt.Printf("%f", prey)
-	//predator agent a utiliser après pour gérer sa faim TODO Augustin
-	/*	env.Lock()
-		defer env.Unlock()*/
-
-	const killRadius = 6.0
-	dist := EuclideanDistance(
-		predator.Coord().X, predator.Coord().Y,
-		prey.coord.X, prey.coord.Y,
-	)
-
-	if predator.target == nil {
-		predator.prey = false
-		return nil
-	}
-
-	if dist < killRadius {
-		if &prey != nil {
-			env.RemoveAgent(predator.target)
-		}
-		predator.target = nil
-		predator.prey = false
-		predator.predationCount = 0
-	}
-	return nil
-}
-
 // Agents getter des agents de l'environment
 func (env *Environment) Agents() []Agent {
 	env.RLock()
@@ -83,11 +48,56 @@ func (env *Environment) Y() float64 {
 	defer env.RUnlock()
 	return env.y
 }
+
 func (env *Environment) Bounds() Coord {
 	return Coord{
 		X: env.x,
 		Y: env.y,
 	}
+}
+
+func (env *Environment) AddAgent(agt Agent) {
+	env.Lock()
+	defer env.Unlock()
+	env.ags = append(env.ags, agt)
+	env.agentCount++
+}
+
+func (env *Environment) getNearPercepts(agt Agent, radius float64) []Agent {
+	env.RLock()
+	defer env.RUnlock()
+
+	var nearAgents []Agent
+	for _, agent := range env.Agents() {
+		if EuclideanDistance(agent.Coord().X, agent.Coord().Y, agt.Coord().X, agt.Coord().Y) < radius {
+			nearAgents = append(nearAgents, agent)
+		}
+	}
+
+	return nearAgents
+}
+
+func (env *Environment) barracudaKill(predator Barracuda, prey Sardine) error {
+	dist := EuclideanDistance(
+		predator.Coord().X, predator.Coord().Y,
+		prey.coord.X, prey.coord.Y,
+	)
+
+	if predator.target == nil {
+		predator.prey = false
+		return nil
+	}
+
+	const killRadius = 6.0 //a peut prêt de la taille du sprite du barracuda
+	if dist < killRadius {
+		if &prey != nil {
+			env.RemoveAgent(predator.target)
+		}
+		predator.target = nil
+		predator.prey = false
+		predator.predationCount = 0
+	}
+	return nil
 }
 
 func (env *Environment) RemoveAgent(agt Agent) {

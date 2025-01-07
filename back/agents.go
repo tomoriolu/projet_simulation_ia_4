@@ -67,7 +67,7 @@ type Sardine struct {
 	orientation          float64
 	lastCoord            Coord
 	done                 chan struct{}
-	Predator             bool
+	Predator             bool // a regrouper en vérifiant nil sur predatorsCoords
 	predatorsCoords      []Coord
 	speed                Vector
 	sprint               bool
@@ -216,7 +216,7 @@ func (ag *Sardine) Deliberate() {
 func (ag *Sardine) Act(env *Environment) {
 	switch ag.decision {
 	case Move:
-		if ag.energy < ag.energyMax {
+		if ag.Energy() < ag.EnergyMax() {
 			ag.energy++
 		}
 		ag.sprint = false
@@ -442,7 +442,7 @@ func (ag *Barracuda) Act(env *Environment) {
 
 		ag.stayInBorders()
 
-		env.kill(*ag, *ag.target)
+		env.barracudaKill(*ag, *ag.target)
 
 		ag.decision = Move
 	}

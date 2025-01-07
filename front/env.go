@@ -85,9 +85,6 @@ func (g *Game) Update() error {
 	// à chaque pas de la simu on recalcule toutes les valeurs et on incrémente l'axe des abscisses
 	g.xAxisValue++
 
-	/*	avgEnergy := AverageSardineAttribute(func(s *back.Sardine) float64 {
-		return s.Vision()
-	})*/
 	avgEnergy := AverageSardineAttribute(func(s *back.Sardine) float64 {
 		return float64(s.EnergyMax())
 	})

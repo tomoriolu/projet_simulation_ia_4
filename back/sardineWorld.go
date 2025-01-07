@@ -26,7 +26,7 @@ const (
 
 // WrapEdges get distance between two agents
 func (ag *Sardine) WrapEdges() {
-	//wrap the entity's position around the screen edges
+	//wrap the entity's position around the screen edges ??? TODO redo ce truc de bords??
 	if ag.Coord().X <= 0 || ag.Coord().Y <= 0 || ag.Coord().X >= screenWidth || ag.coord.Y >= screenHeight {
 		if ag.coord.X < 0 {
 			ag.coord.X = 0
@@ -164,7 +164,7 @@ func (ag *Sardine) Reproduce() *Sardine {
 	now := time.Now()
 	reproductionCooldown := 10 * time.Second // Cooldown de reproduction
 
-	if len(SetSardines) >= 150 {
+	if len(SetSardines) >= 600 {
 		return nil
 	}
 

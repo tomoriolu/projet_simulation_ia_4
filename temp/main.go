@@ -10,7 +10,7 @@ import (
 func main() {
 	x, y := 300., 200.
 	//maxDuration := 1600 * time.Second
-	simu := back.NewSimulation([]int{60, 4, 1}, x, y, 1000000)
+	simu := back.NewSimulation([]int{50, 4, 1}, x, y, 1000000)
 	simu.Start()
 
 	g := front.NewGame(simu, x, y)
