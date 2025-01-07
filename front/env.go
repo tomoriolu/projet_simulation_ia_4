@@ -2,6 +2,7 @@ package front
 
 import (
 	"fmt"
+	"gitlab.utc.fr/jtchuend/projetsimulationia04/back/agents"
 	"image"
 	"image/color"
 	"log"
@@ -56,7 +57,7 @@ func NewGame(simu *back.Simu, x, y float64) *Game {
 	g.updateGraph()
 
 	var err error
-	g.BackgroundImage, _, err = ebitenutil.NewImageFromFile("front/images/background/background_test.PNG")
+	g.BackgroundImage, _, err = ebitenutil.NewImageFromFile("front/images/background/background.PNG")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -85,13 +86,13 @@ func (g *Game) Update() error {
 	// à chaque pas de la simu on recalcule toutes les valeurs et on incrémente l'axe des abscisses
 	g.xAxisValue++
 
-	avgEnergy := AverageSardineAttribute(func(s *back.Sardine) float64 {
+	avgEnergy := AverageSardineAttribute(func(s *agents.Sardine) float64 {
 		return float64(s.EnergyMax())
 	})
-	avgVision := AverageSardineAttribute(func(s *back.Sardine) float64 {
+	avgVision := AverageSardineAttribute(func(s *agents.Sardine) float64 {
 		return s.Vision()
 	})
-	avgBaseSpeed := AverageSardineAttribute(func(s *back.Sardine) float64 {
+	avgBaseSpeed := AverageSardineAttribute(func(s *agents.Sardine) float64 {
 		return s.BaseSpeed()
 	})
 
@@ -149,9 +150,9 @@ func (g *Game) Draw(screen *ebiten.Image) {
 
 		case 3:
 			img = g.PecheurImage
-			color := color.RGBA{R: 255, G: 0, B: 0, A: 255}
-			DrawCircleOutline(screen, x, y, back.FishRad*4.5, color)
-			ebitenutil.DrawCircle(screen, x, y, back.FishRad*4.5, image.Opaque)
+			redColor := color.RGBA{R: 255, G: 0, B: 0, A: 255}
+			DrawCircleOutline(screen, x, y, agents.FishRad*4.5, redColor)
+			ebitenutil.DrawCircle(screen, x, y, agents.FishRad*4.5, image.Opaque)
 
 		}
 
@@ -165,7 +166,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 		op.GeoM.Translate(x, y)
 		screen.DrawImage(img, op)
 
-		DrawDebugPoints(screen, back.DebugPointsList, cellSizeX, cellSizeY)
+		DrawDebugPoints(screen, agents.DebugPointsList, cellSizeX, cellSizeY)
 	}
 
 	ebitenutil.DebugPrint(screen, "Press 'G' to toggle genetic graphs")
@@ -183,12 +184,13 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	}
 }
 
+// fct nécessaire à Ebiten pour déterminer la taille de la fenêtre
 func (g *Game) Layout(outsideWidth, outsideHeight int) (int, int) {
 	return screenWidth, screenHeight
 }
 
 // fonction de debuggin, affiche l'ensemble des points de la liste DebugPoints présente dans le back
-func DrawDebugPoints(screen *ebiten.Image, points []back.DebugPoints, cellSizeX float64, cellSizeY float64) {
+func DrawDebugPoints(screen *ebiten.Image, points []agents.DebugPoints, cellSizeX float64, cellSizeY float64) {
 	for _, point := range points {
 		ebitenutil.DrawCircle(
 			screen,
@@ -257,15 +259,15 @@ func (g *Game) updateGraph() {
 }
 
 // fonction de calcul de la moyenne des attributs de la pop de sardine pour une fonction getter choisie
-func AverageSardineAttribute(getAttribute func(s *back.Sardine) float64) float64 {
-	if len(back.SetSardines) == 0 {
+func AverageSardineAttribute(getAttribute func(s *agents.Sardine) float64) float64 {
+	if len(agents.SetSardines) == 0 {
 		return 0
 	}
 	var sum float64
-	for i := range back.SetSardines {
-		sum += getAttribute(&back.SetSardines[i])
+	for i := range agents.SetSardines {
+		sum += getAttribute(&agents.SetSardines[i])
 	}
-	return sum / float64(len(back.SetSardines))
+	return sum / float64(len(agents.SetSardines))
 }
 
 func DrawCircleOutline(screen *ebiten.Image, cx, cy, radius float64, col color.Color) {
