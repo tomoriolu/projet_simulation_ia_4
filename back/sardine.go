@@ -60,9 +60,6 @@ type DebugPoints struct {
 	Color color.RGBA
 }
 
-var DebugPointsList []DebugPoints
-var IdCount int
-
 type Sardine struct {
 	id                   AgentID
 	decision             Action
@@ -78,7 +75,7 @@ type Sardine struct {
 	orientation          float64
 	lastCoord            Coord
 	done                 chan struct{}
-	Predator             bool // a regrouper en vérifiant nil sur predatorsCoords
+	Predator             bool
 	predatorsCoords      []Coord
 	speed                Vector
 	sprint               bool
@@ -190,13 +187,10 @@ func (ag *Sardine) Percept(env *Environment) {
 	ag.Predator = false
 	ag.predatorsCoords = nil
 
-	for _, other := range env.Agents() {
+	for _, other := range env.GetNearPercepts(ag, ag.vision) {
 		if other.Species() == 2 {
-			dist := EuclideanDistance(ag.coord.X, ag.coord.Y, other.Coord().X, other.Coord().Y)
-			if dist <= ag.vision {
-				ag.Predator = true
-				ag.predatorsCoords = append(ag.predatorsCoords, other.Coord())
-			}
+			ag.Predator = true
+			ag.predatorsCoords = append(ag.predatorsCoords, other.Coord())
 		}
 	}
 
@@ -243,7 +237,7 @@ func (ag *Sardine) Act(env *Environment) {
 		dy := ag.coord.Y - ag.lastCoord.Y
 		dx := ag.coord.X - ag.lastCoord.X
 		ag.orientation = math.Atan2(dy, dx)
-		ag.orientation += (float64(rand.Intn(2)) - 2) * 0.01 // TENTATIVE
+		ag.orientation += (float64(rand.Intn(2)) - 2) * 0.01
 		ag.WrapEdges()
 
 	case Flee:
@@ -255,7 +249,7 @@ func (ag *Sardine) Act(env *Environment) {
 		}
 
 		if len(ag.predatorsCoords) > 0 {
-			fleeVector := Vector{0, 0} // Initialize a vector to sum up the fleeing directions
+			fleeVector := Vector{0, 0}
 
 			for _, pred := range ag.predatorsCoords {
 				dx := ag.coord.X - pred.X
@@ -263,7 +257,6 @@ func (ag *Sardine) Act(env *Environment) {
 				distance := math.Sqrt(dx*dx + dy*dy)
 
 				if distance > 0 {
-					// Add normalized direction away from the predator to fleeVector
 					fleeVector.X += dx / distance
 					fleeVector.Y += dy / distance
 				}
@@ -275,16 +268,13 @@ func (ag *Sardine) Act(env *Environment) {
 				fleeVector.Y /= fleeMagnitude
 			}
 
-			// Update speed based on flee direction and limit it
 			ag.speed.X += fleeVector.X
 			ag.speed.Y += fleeVector.Y
-			ag.limitSpeed(float64(3)) // Limit the sardine's speed to the maximum value
+			ag.limitSpeed(float64(3))
 
-			// Update position
 			ag.coord.X += ag.speed.X
 			ag.coord.Y += ag.speed.Y
 
-			// Update orientation based on flee direction
 			ag.orientation = math.Atan2(ag.speed.Y, ag.speed.X)
 
 			ag.WrapEdges()
@@ -294,11 +284,8 @@ func (ag *Sardine) Act(env *Environment) {
 	}
 }
 
-//APRES
-
 // WrapEdges get distance between two agents
 func (ag *Sardine) WrapEdges() {
-	//wrap the entity's position around the screen edges ??? TODO redo ce truc de bords??
 	if ag.Coord().X <= 0 || ag.Coord().Y <= 0 || ag.Coord().X >= 200 || ag.coord.Y >= 100 {
 		if ag.coord.X < 0 {
 			ag.coord.X = 0
@@ -430,13 +417,12 @@ func (ag *Sardine) centralPullingBoid(centerDiffX float64, centerDiffY float64) 
 }
 
 // Reproduce gère la reproduction des sardines
-// mettre à jour génération=0 quand il y'a reproduction afin d'afficher le petit (sardine)
 func (ag *Sardine) Reproduce() *Sardine {
 
 	now := time.Now()
 	reproductionCooldown := 10 * time.Second // Cooldown de reproduction
 
-	if len(SetSardines) >= 600 {
+	if len(SetSardines) >= 150 {
 		return nil
 	}
 
@@ -444,7 +430,7 @@ func (ag *Sardine) Reproduce() *Sardine {
 		return nil
 	}
 
-	for _, agent := range ag.env.Agents() {
+	for _, agent := range ag.env.GetNearPercepts(ag, 9) {
 		if otherSardine, ok := agent.(*Sardine); ok && otherSardine != ag {
 			// si les deux sardines sont assez proches et pas en cooldown de reproduction
 			if EuclideanDistance(ag.coord.X, ag.coord.Y, otherSardine.coord.X, otherSardine.coord.Y) < 9 &&

@@ -61,10 +61,8 @@ func (simu *Simu) Step() bool {
 		return false
 	}
 
-	//A voir l'intérer réel de log
 	if time.Since(simu.startTime) > simu.maxDuration {
 		simu.done = true
-		log.Printf("Ending simulation")
 		return false
 	}
 	return true

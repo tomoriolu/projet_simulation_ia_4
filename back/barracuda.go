@@ -66,7 +66,7 @@ func (ag *Barracuda) Start() {
 func (ag *Barracuda) Percept(env *Environment) {
 
 	if ag.moveCount <= 0 {
-		for _, other := range env.Agents() {
+		for _, other := range env.GetNearPercepts(ag, ag.vision) {
 			if other.AgentID() == ag.id {
 				continue
 			}
@@ -126,7 +126,7 @@ func (ag *Barracuda) Deliberate() {
 
 func verifPrey(ag *Barracuda) bool {
 	boolean := false
-	agentList := ag.env.Agents()
+	agentList := ag.env.GetNearPercepts(ag, 400)
 	for _, agent := range agentList {
 		if ag.Target.AgentID() == agent.AgentID() {
 			boolean = true

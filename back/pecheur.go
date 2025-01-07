@@ -67,20 +67,16 @@ func (ag *Pecheur) Orientation() float64 {
 func (ag *Pecheur) Vision() float64 { return 0.0 }
 
 func (ag *Pecheur) Stop() {
-	//unimplemented
+	// unimplemented
 }
 
 func (ag *Pecheur) Percept(env *Environment) {
-	for _, other := range env.Agents() {
+	for _, other := range env.GetNearPercepts(ag, float64(MoveRadius)) {
 		if other.AgentID() == ag.id {
 			continue
 		}
-		dist := EuclideanDistance(ag.coord.X, ag.coord.Y, other.Coord().X, other.Coord().Y)
-		if dist <= float64(MoveRadius) {
-			ag.percept = append(ag.percept, other.Coord())
-		}
+		ag.percept = append(ag.percept, other.Coord())
 	}
-
 }
 
 func (ag *Pecheur) Deliberate() {
@@ -93,7 +89,6 @@ func (ag *Pecheur) Deliberate() {
 	} else {
 		ag.decision = Catch
 	}
-
 }
 
 func (ag *Pecheur) Start() {
@@ -126,16 +121,12 @@ func (ag *Pecheur) Act(env *Environment) {
 			ag.coord = ag.target
 		}
 	} else if ag.decision == Catch {
-		//sensibilité de l'entourage
-		for _, other := range env.Agents() {
-			if EuclideanDistance(ag.coord.X, ag.coord.Y, other.Coord().X, other.Coord().Y) < FishRad {
-				const specieTargeted = 1
-				if other.Species() == specieTargeted {
-					env.RemoveAgent(other)
-				}
+		// sensibilité de l'entourage
+		for _, other := range env.GetNearPercepts(ag, FishRad) {
+			const specieTargeted = 1
+			if other.Species() == specieTargeted {
+				env.RemoveAgent(other)
 			}
 		}
-
 	}
-
 }

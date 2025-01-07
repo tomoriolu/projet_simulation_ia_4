@@ -10,15 +10,15 @@ Gocéan est un projet de simulation interactif d'un écosystème marin, où des 
 - **Sardines** : 
   - Se déplacent en groupes selon des règles de cohésion, d'alignement et de séparation (modèle de Boids).
   - Vision limitée à une zone circulaire définie.
-  - Capacité de reproduction sous conditions spécifiques (énergie suffisante, proximité d’un partenaire).
+  - Capacité de reproduction sous conditions spécifiques (limite de surpopulation, proximité d’un partenaire).
   - Possèdent des caractéristiques individuelles :
-    - **Énergie** : Diminution progressive dans le temps, régénérée par des actions spécifiques.
-    - **Vision** : Définie par un rayon en pixels.
-    - **Vitesse** : Modifiable selon les interactions.
+    - **Énergie** : Permet de se déplacer 30% plus vite en cas de fuite mais diminue, se régénère en mouvement de Boid.
+    - **Vision** : Définie par un rayon.
+    - **Vitesse** : Vitesse de base sans déplacement amélioré par l'énergie.
 
 - **Barracudas** :
   - Prédateurs des sardines.
-  - Poursuivent les sardines détectées dans leur champ de vision.
+  - Poursuivent les sardines détectées dans leur champ de vision avec du steering.
   - Comportement semi-aléatoire lorsqu’aucune proie n’est détectée, ils suivent une direction pendant un temps donnée.
   - Lorsque l'un d'entre eux mange une sardine, alors il effectue un cycle de mouvement selon une direction aléatoire.
 
@@ -27,10 +27,12 @@ Gocéan est un projet de simulation interactif d'un écosystème marin, où des 
   - Stratégie de déplacement pour maximiser les captures.
   - Gestion de leur zone d’influence.
 
-### Comportements Biologiques 
+### Comportements Biologiques
+Boid: 
 - Cohésion : Tendance à rester groupés pour les sardines.
 - Séparation : Évitement des collisions entre agents proches.
 - Alignement : Synchronisation des vitesses et orientations dans un banc.
+
 - Gestion énergétique : Les agents consomment et régénèrent leur énergie via des actions spécifiques.
 
 ### Interface Visuelle
@@ -78,13 +80,13 @@ Affiche l’état visuel de la simulation :
 
 ## 📋 Prérequis
 
-1. **Go** : version 1.19 ou supérieure.
+1. **Go** : version 1.23.1.
 2. **Ebiten** : bibliothèque de rendu graphique en 2D.
-3. **Fichiers d'assets** (images) dans le répertoire `assets/` :
-   - `background_test.PNG` : Image d’arrière-plan.
+3. **Fichiers d'images** dans le répertoire `front/images/*` :
+   - `background.png` : Image d’arrière-plan.
    - `sardine_species1.png` : Sprite des sardines.
    - `barracuda_species2.png` : Sprite des barracudas.
-   - `canneApeche.png` : Sprite des pêcheurs.
+   - `fishing_road.png.png` : Sprite des pêcheurs.
 
 ---
 
@@ -109,7 +111,7 @@ Affiche l’état visuel de la simulation :
 
 1. Compilez et lancez la simulation :
    ```bash
-   go run ./temp/main.go
+   go run ./main/main.go
    ```
 
 2. La simulation s’ouvrira dans une fenêtre graphique. Observez l’écosystème marin en action !

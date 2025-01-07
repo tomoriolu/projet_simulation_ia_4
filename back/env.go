@@ -18,6 +18,9 @@ type Coord struct {
 	Y float64
 }
 
+var DebugPointsList []DebugPoints
+var IdCount int
+
 func NewEnvironment(ags []Agent, x, y float64) *Environment {
 	return &Environment{
 		ags:        ags,
@@ -57,10 +60,7 @@ func (env *Environment) AddAgent(agt Agent) {
 	env.agentCount++
 }
 
-// TODO A UTILISER DANS LE PERCEPT DES AGENTS
 func (env *Environment) GetNearPercepts(agt Agent, radius float64) []Agent {
-	env.RLock()
-	defer env.RUnlock()
 
 	var nearAgents []Agent
 	for _, agent := range env.Agents() {

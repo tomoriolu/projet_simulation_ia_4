@@ -1,25 +1,20 @@
 package front
 
 import (
-	"fmt"
-	"gitlab.utc.fr/jtchuend/projetsimulationia04/back"
-	"image"
-	"image/color"
-	"log"
-	"math"
-	"time"
-
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
+	"gitlab.utc.fr/jtchuend/projetsimulationia04/back"
 	"gonum.org/v1/plot"
 	"gonum.org/v1/plot/plotter"
 	"gonum.org/v1/plot/vg"
 	"gonum.org/v1/plot/vg/draw"
 	"gonum.org/v1/plot/vg/vgimg"
+	"image"
+	"image/color"
+	"log"
+	"math"
 )
-
-var lastUpdateTime time.Time
 
 const (
 	screenWidth  = 1620
@@ -55,7 +50,7 @@ func NewGame(simu *back.Simu, x, y float64) *Game {
 	g.updateGraph()
 
 	var err error
-	g.BackgroundImage, _, err = ebitenutil.NewImageFromFile("front/images/background/background.PNG")
+	g.BackgroundImage, _, err = ebitenutil.NewImageFromFile("front/images/background/background.png")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -102,12 +97,6 @@ func (g *Game) Update() error {
 	if g.showGraphs {
 		g.updateGraph()
 	}
-
-	now := time.Now()
-	if !lastUpdateTime.IsZero() {
-		fmt.Printf("Time since last update: %v\n", now.Sub(lastUpdateTime))
-	}
-	lastUpdateTime = now
 
 	g.Simu.Step()
 	return nil
